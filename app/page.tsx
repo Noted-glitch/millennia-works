@@ -164,17 +164,31 @@ export default function Home() {
             </ul>
           </div>
           <motion.div {...reveal.onMount(2)} className="relative mx-auto w-full max-w-xl">
-            <div className="overflow-hidden rounded-t-[12rem] rounded-b-[2rem] border border-gold/30 shadow-2xl shadow-black/40">
+            <div className="relative overflow-hidden rounded-t-[12rem] rounded-b-[2rem] border border-gold/30 shadow-2xl shadow-black/40">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/work/book-covers.jpg" alt="Book covers designed by Millennia Works" className="aspect-[4/5] w-full object-cover" fetchPriority="high" />
+              <img src="/brand/og-fallback.png" alt="Millennia Works studio artwork" className="aspect-[4/5] w-full object-cover" fetchPriority="high" />
+              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy via-navy/25 to-transparent" />
+              <div className="absolute inset-x-0 bottom-0 p-7 sm:p-9">
+                <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Books · Brand · AI · Web · 3D</p>
+                <p className="mt-3 max-w-[16ch] font-[family-name:var(--font-playfair)] text-3xl leading-tight text-pearl sm:text-4xl">One studio, every discipline.</p>
+              </div>
             </div>
-            <div className="absolute -bottom-8 -left-4 w-40 overflow-hidden rounded-3xl border border-gold/40 shadow-xl shadow-black/50 sm:-left-12 sm:w-52">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/work/baisu.jpg" alt="Baisu shoe in a 3D product animation by Millennia Works" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+            <div aria-hidden="true" className="absolute -bottom-8 -left-4 flex w-44 items-end gap-2 rounded-3xl border border-gold/40 bg-navy/95 p-3 shadow-xl shadow-black/50 sm:-left-12 sm:w-56">
+              {[
+                { title: "UNSHAKABLE", tone: "bg-gold text-navy" },
+                { title: "Building From Scratch", tone: "bg-pearl text-navy" },
+                { title: "Gotcha Good", tone: "bg-graphite text-champagne" },
+              ].map((cover) => (
+                <div key={cover.title} className={`flex aspect-[3/4] flex-1 flex-col justify-between rounded-md border border-gold/30 p-2 ${cover.tone}`}>
+                  <span className="text-[8px] tracking-[0.2em] uppercase font-[family-name:var(--font-montserrat)]">Millennia</span>
+                  <span className="font-[family-name:var(--font-playfair)] text-[11px] leading-tight sm:text-xs">{cover.title}</span>
+                </div>
+              ))}
             </div>
-            <div className="absolute -right-3 top-16 hidden w-36 overflow-hidden rounded-3xl border border-gold/40 shadow-xl shadow-black/50 sm:block">
+            <div className="absolute -right-3 top-16 hidden w-36 rounded-3xl border border-gold/40 bg-pearl p-4 text-center shadow-xl shadow-black/50 sm:block">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/work/elani.jpg" alt="Elani yoga knee pad in a 3D product animation by Millennia Works" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+              <img src="/brand/logo-icon-gold.png" alt="Millennia Works logo" className="mx-auto h-16 w-16 object-contain" loading="lazy" />
+              <p className="mt-2 text-[10px] tracking-[0.2em] uppercase text-navy font-[family-name:var(--font-montserrat)]">3D · AI · Web</p>
             </div>
             <div className="absolute bottom-8 right-4 rounded-2xl bg-pearl px-5 py-4 text-navy shadow-xl">
               <p className="font-[family-name:var(--font-playfair)] text-2xl leading-none">From Idea</p>
