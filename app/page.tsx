@@ -184,14 +184,40 @@ export default function Home() {
                   </div>
                 ))}
               </div>
-              <div className="mt-4 grid gap-4 sm:grid-cols-[1.25fr_0.75fr]">
-                <div className="relative overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-[#2a2a45] via-[#17172b] to-black p-5">
-                  <div aria-hidden="true" className="absolute right-5 top-5 h-20 w-20 rounded-full border border-gold/30" />
-                  <div aria-hidden="true" className="absolute right-10 top-10 h-10 w-10 rounded-full bg-gold/80 blur-[1px]" />
-                  <p className="relative text-[10px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">3D product animation</p>
-                  <p className="relative mt-8 max-w-[18ch] font-[family-name:var(--font-playfair)] text-2xl leading-tight text-pearl">Products, shown like heroes.</p>
-                  <p className="relative mt-3 text-sm text-champagne/80">Baisu · Elani · Yocan · Bestial Marmalade</p>
+              <div className="relative mt-4 aspect-video overflow-hidden rounded-2xl border border-gold/20 bg-black">
+                {reduceMotion ? (
+                  <a href="https://www.youtube.com/watch?v=aYeYJbZlLWo" target="_blank" rel="noreferrer" className="block h-full w-full" aria-label="Watch Baisu shoe 3D product animation on YouTube">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src="https://i.ytimg.com/vi/aYeYJbZlLWo/hqdefault.jpg" alt="Baisu shoe in a 3D product animation by Millennia Works" loading="lazy" className="h-full w-full object-cover" />
+                  </a>
+                ) : (
+                  <iframe
+                    src="https://www.youtube-nocookie.com/embed/aYeYJbZlLWo?autoplay=1&mute=1&loop=1&playlist=aYeYJbZlLWo&controls=0&modestbranding=1&rel=0&playsinline=1"
+                    title="Baisu shoe 3D product animation by Millennia Works"
+                    loading="lazy"
+                    allow="autoplay; encrypted-media; picture-in-picture"
+                    referrerPolicy="strict-origin-when-cross-origin"
+                    className="pointer-events-none absolute inset-0 h-full w-full scale-[1.02]"
+                  />
+                )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-14">
+                  <p className="text-[10px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">3D product animation</p>
+                  <p className="mt-2 font-[family-name:var(--font-playfair)] text-2xl leading-tight text-pearl">Products, shown like heroes.</p>
                 </div>
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-[1.25fr_0.75fr]">
+                <a href="https://www.youtube.com/watch?v=1DtLaFb1VfQ" target="_blank" rel="noreferrer" className="group relative block min-h-36 overflow-hidden rounded-2xl border border-gold/20 bg-black" aria-label="Watch Yocan Black Range 3D product animation on YouTube">
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src="https://i.ytimg.com/vi/1DtLaFb1VfQ/hqdefault.jpg" alt="Yocan Black Range devices in a 3D product animation by Millennia Works" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+                  <span className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
+                    <span>
+                      <span className="block text-[10px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Watch the film</span>
+                      <span className="mt-1 block font-[family-name:var(--font-playfair)] text-xl text-pearl">Yocan Black Range</span>
+                    </span>
+                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm text-navy">▶</span>
+                  </span>
+                </a>
                 <div className="flex flex-col justify-between rounded-2xl bg-gold p-5 text-navy">
                   <p className="text-[10px] tracking-[0.25em] uppercase font-[family-name:var(--font-montserrat)]">One studio</p>
                   <div>
