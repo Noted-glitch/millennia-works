@@ -88,11 +88,11 @@ export default function BlogIndex() {
                   whileHover={reveal.cardHover()}
                   className="group flex flex-col border border-gold/10 hover:border-gold/40 transition-colors duration-[500ms]"
                 >
-                  {p.coverImageUrl ? (
+                  {(p.coverImageUrl || "/brand/og-fallback.png") ? (
                     <div className="aspect-[16/10] bg-graphite overflow-hidden">
                       <motion.div {...reveal.imageSettle()} className="w-full h-full">
                         {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={p.coverImageUrl} alt={p.title} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100" />
+                        <img src={p.coverImageUrl || "/brand/og-fallback.png"} alt={p.coverImageUrl ? p.title : "Millennia Works studio artwork"} className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100" />
                       </motion.div>
                     </div>
                   ) : (

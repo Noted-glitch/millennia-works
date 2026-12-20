@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import ServicesIndex from "./ServicesIndex";
 
 export const metadata: Metadata = {
-  title: "Services — Millennia Works",
+  title: "Book, Brand, Web, AI Media and 3D Services | Millennia Works",
   description: "Brand, AI media, publishing, web, marketing, apps, and 3D — every discipline under one studio.",
   openGraph: {
-    title: "Services — Millennia Works",
+    title: "Book, Brand, Web, AI Media and 3D Services | Millennia Works",
     description: "Brand, AI media, publishing, web, marketing, apps, and 3D — every discipline under one studio.",
     type: "website",
     url: "https://millenniaworks.com/services",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Services — Millennia Works",
+    title: "Book, Brand, Web, AI Media and 3D Services | Millennia Works",
     description: "Brand, AI media, publishing, web, marketing, apps, and 3D — every discipline under one studio.",
   },
 };

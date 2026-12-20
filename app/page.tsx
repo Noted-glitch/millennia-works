@@ -29,7 +29,7 @@ const servicePlaceholders = [
 const STUDIO_STATS = [
   { figure: "8", label: "Specialists" },
   { figure: "7", label: "Core services" },
-  { figure: "∞", label: "Concepts per brief" },
+  { figure: "10", label: "Portfolio projects" },
   { figure: "1", label: "Point of contact" },
 ];
 
@@ -131,32 +131,34 @@ export default function Home() {
         />
         <div className="relative z-10 flex-1 flex items-center justify-center">
           <div className="text-center max-w-6xl mx-auto">
+          <motion.p {...reveal.onMount(0)} className="text-xs md:text-sm tracking-[0.25em] uppercase text-gold mb-8 font-[family-name:var(--font-montserrat)]">Books, Brand, AI Media, Web and 3D</motion.p>
           {/* Hero headline — masked line-by-line reveal (design system §5.2). */}
           <h1 className="font-[family-name:var(--font-playfair)] text-display-hero font-normal tracking-tight mb-10">
             <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
-              <motion.span {...reveal.line(0.1)} className="block">{settings.heroTitleLine1}</motion.span>
+              <motion.span {...reveal.line(0)} className="block">{settings.heroTitleLine1}</motion.span>
             </span>
             <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
-              <motion.span {...reveal.line(0.2)} className="block text-gold italic">{settings.heroTitleLine2}</motion.span>
+              <motion.span {...reveal.line(0.05)} className="block text-gold italic">{settings.heroTitleLine2}</motion.span>
             </span>
           </h1>
-          <motion.p {...reveal.onMount(3)} className="text-[17px] md:text-[19px] text-champagne max-w-[60ch] mx-auto mb-10 leading-[1.7]">
-            {settings.heroSubtitle}
+          <motion.p {...reveal.onMount(2)} className="text-[17px] md:text-[19px] text-champagne max-w-[65ch] mx-auto mb-10 leading-[1.7]">
+            Millennia Works helps authors, founders and product brands look established and sell with confidence, from book covers and interiors to brand identity, websites, AI media and 3D product animation.
           </motion.p>
-          <motion.div {...reveal.onMount(4)} className="flex gap-4 justify-center flex-wrap">
-            <a href="#contact" className="btn btn-primary">{settings.heroCtaPrimaryLabel}</a>
-            <a href="#work" className="btn btn-secondary">{settings.heroCtaSecondaryLabel}</a>
+          <motion.div {...reveal.onMount(3)} className="flex gap-4 justify-center flex-wrap">
+            <a href="/contact" className="btn btn-primary">Request a quote</a>
+            <a href="/work" className="btn btn-secondary">See recent work</a>
           </motion.div>
+          <motion.p {...reveal.onMount(4)} className="text-champagne/90 text-sm mt-8">Based in Lagos, working with clients in the United States, the United Kingdom, Canada and Australia.</motion.p>
           </div>
         </div>
 
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ duration: 1, delay: 0.6 }}
+          transition={{ duration: 0.4, delay: 0.15 }}
           className="relative z-10 mt-10"
         >
-          <div className="max-w-5xl mx-auto pt-6 border-t border-gold/20 flex justify-center gap-6 md:gap-10 flex-wrap text-[10px] tracking-[0.3em] text-taupe font-[family-name:var(--font-montserrat)]">
+          <div className="max-w-5xl mx-auto pt-6 border-t border-gold/20 flex justify-center gap-6 md:gap-10 flex-wrap text-[10px] tracking-[0.3em] text-champagne/90 font-[family-name:var(--font-montserrat)]">
             <span>BRAND</span>
             <span>AI MEDIA</span>
             <span>PUBLISHING</span>
@@ -166,6 +168,29 @@ export default function Home() {
             <span>3D &amp; MOTION</span>
           </div>
         </motion.div>
+      </section>
+
+      <section aria-label="Choose your path" className="py-20 md:py-28 px-6 border-t border-gold/10">
+        <div className="max-w-7xl mx-auto">
+          <div className="text-center mb-12">
+            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-5 font-[family-name:var(--font-montserrat)]">Choose your path</p>
+            <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">Proof first. <span className="text-gold italic">Then a clear quote.</span></h2>
+          </div>
+          <div className="grid md:grid-cols-3 gap-6">
+            {[
+              { title: "Authors and publishers", body: "Covers, interiors and workbooks that look ready for the shelf. Book cover and interior formatting packages start at $450.", href: "/publishing-books", label: "Explore publishing" },
+              { title: "Founders and brands", body: "Identity, websites and launch visuals with one point of contact, so every customer touchpoint feels like one business.", href: "/services", label: "Explore brand and web" },
+              { title: "Product brands", body: "3D animation and renders that make the product the hero. 3D product animation starts at $695.", href: "/3d-motion", label: "Explore 3D and motion" },
+            ].map((card, i) => (
+              <motion.a key={card.title} href={card.href} {...reveal.props(i)} whileHover={reveal.cardHover()} className="block border border-gold/20 bg-graphite/30 p-8 hover:border-gold/50 transition-colors">
+                <h3 className="font-[family-name:var(--font-playfair)] text-3xl mb-4">{card.title}</h3>
+                <p className="text-champagne/90 leading-relaxed mb-8">{card.body}</p>
+                <span className="text-gold text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)]">{card.label} →</span>
+              </motion.a>
+            ))}
+          </div>
+          <p className="text-center text-champagne/90 mt-10">Final quote follows a short brief. <a href="/contact" className="text-gold underline underline-offset-4">Tell us what you are building.</a></p>
+        </div>
       </section>
 
       <section id="positioning" className="py-26 md:py-42 px-6 border-t border-gold/10">
@@ -356,7 +381,7 @@ export default function Home() {
             <p className="text-champagne/80 text-[17px] md:text-[19px] leading-[1.7] mb-10 max-w-[65ch] mx-auto">
               {settings.aboutBody}
             </p>
-            <a href="#contact" className="link-underline inline-block text-gold text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] hover:text-pearl transition-colors">Start a project →</a>
+            <a href="/contact" className="link-underline inline-block text-gold text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] hover:text-pearl transition-colors">Request a quote →</a>
           </motion.div>
         </div>
       </section>

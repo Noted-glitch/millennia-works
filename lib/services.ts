@@ -28,15 +28,28 @@ export async function getAllServices(): Promise<Service[]> {
 }
 
 export async function getFeaturedServices(): Promise<Service[]> {
-  const all = await getAllServices();
-  return all.filter((s) => s.featured);
+  try {
+    const all = await getAllServices();
+    const featured = all.filter((s) => s.featured);
+    if (featured.length > 0) return featured;
+  } catch (err) {
+    console.error("Falling back to default services:", err);
+  }
+  return DEFAULT_SERVICES.map((s) => ({ ...s, id: s.slug, createdAt: 0, updatedAt: 0 }));
 }
 
 export async function getServiceBySlug(slug: string): Promise<Service | null> {
-  const q = query(collection(db, COLLECTION), where("slug", "==", slug), limit(1));
-  const snapshot = await getDocs(q);
-  if (snapshot.empty) return null;
-  return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Service;
+  try {
+    const q = query(collection(db, COLLECTION), where("slug", "==", slug), limit(1));
+    const snapshot = await getDocs(q);
+    if (!snapshot.empty) {
+      return { id: snapshot.docs[0].id, ...snapshot.docs[0].data() } as Service;
+    }
+  } catch (err) {
+    console.error("Falling back to default service:", err);
+  }
+  const fallback = DEFAULT_SERVICES.find((s) => s.slug === slug);
+  return fallback ? { ...fallback, id: fallback.slug, createdAt: 0, updatedAt: 0 } : null;
 }
 
 export async function createService(service: Omit<Service, "id" | "createdAt" | "updatedAt">): Promise<string> {
@@ -90,7 +103,7 @@ const DEFAULT_SERVICES: Omit<Service, "id" | "createdAt" | "updatedAt">[] = [
     category: "Publishing & Books",
     tag: "03",
     shortDescription: "Cover design, interior layout, and full production for print and digital.",
-    longDescription: "From manuscript to bestseller list. Full-service publishing for authors who treat their book like a product, not a hobby.",
+    longDescription: "Cover design, interior formatting and workbook design for indie authors, small publishers, coaches and consultants. Packages start at $450.",
     bullets: [],
     order: 2,
     featured: true,
@@ -134,7 +147,7 @@ const DEFAULT_SERVICES: Omit<Service, "id" | "createdAt" | "updatedAt">[] = [
     category: "3D & Motion",
     tag: "07",
     shortDescription: "3D design, animation, and motion graphics that bring a brand to life.",
-    longDescription: "From product renders and 3D scenes to animated logos and motion graphics — visuals with depth and movement, built to hold attention across every screen.",
+    longDescription: "3D product animation and renders for product brands, made for social, ads and launch pages. Projects start at $695.",
     bullets: [],
     order: 6,
     featured: true,

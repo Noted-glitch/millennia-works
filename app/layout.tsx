@@ -29,8 +29,9 @@ export async function generateMetadata(): Promise<Metadata> {
   const ogImages = [{ url: settings.ogImageUrl || "/brand/og-fallback.png" }];
   return {
     metadataBase: new URL("https://millenniaworks.com"),
-    title: settings.metaTitle,
-    description: settings.metaDescription,
+    title: "Book Cover Design, Brand and 3D Product Animation | Millennia Works",
+    description: "Millennia Works helps authors, founders and product brands with book cover design, interior formatting, brand identity, websites, AI media and 3D product animation.",
+    other: { "p:domain_verify": "93f8e300d2125bc856514e2ff0f03fd0" },
     keywords: [
       "creative agency",
       "digital agency",
@@ -41,8 +42,8 @@ export async function generateMetadata(): Promise<Metadata> {
       "Nigeria",
     ],
     openGraph: {
-      title: settings.metaTitle,
-      description: settings.metaDescription,
+      title: "Book Cover Design, Brand and 3D Product Animation | Millennia Works",
+      description: "Book design, brand, web, AI media and 3D product animation from one studio.",
       url: "https://millenniaworks.com",
       siteName: "Millennia Works",
       type: "website",
@@ -50,8 +51,8 @@ export async function generateMetadata(): Promise<Metadata> {
     },
     twitter: {
       card: "summary_large_image",
-      title: settings.metaTitle,
-      description: settings.metaDescription,
+      title: "Book Cover Design, Brand and 3D Product Animation | Millennia Works",
+      description: "Book design, brand, web, AI media and 3D product animation from one studio.",
       images: ogImages,
     },
   };
@@ -64,9 +65,15 @@ export default async function RootLayout({
 }>) {
   const settings = await getSettingsServer();
 
-  const sameAs = settings.socialLinks
-    .map((l) => l.url)
-    .filter(Boolean);
+  const sameAs = Array.from(new Set([
+    "https://www.instagram.com/millenniaworks_",
+    "https://www.linkedin.com/company/millennia-works/",
+    "https://www.behance.net/millenniaworks",
+    "https://www.youtube.com/@themillenniaworks",
+    "https://www.pinterest.com/millenniaworks/",
+    "https://www.tiktok.com/@millenniaworks_",
+    ...settings.socialLinks.map((l) => l.url).filter(Boolean),
+  ]));
 
   const organizationSchema = {
     "@context": "https://schema.org",

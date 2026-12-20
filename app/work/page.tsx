@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import WorkIndex from "./WorkIndex";
 
 export const metadata: Metadata = {
-  title: "Portfolio — Millennia Works",
-  description: "Brand, digital, and creative projects built for ambitious founders.",
+  title: "Selected Work, Books, Brand, AI Media and 3D | Millennia Works",
+  description: "Selected book design, brand, AI media and 3D product animation work from Millennia Works.",
   openGraph: {
-    title: "Portfolio — Millennia Works",
+    title: "Selected Work, Books, Brand, AI Media and 3D | Millennia Works",
     description: "Brand, digital, and creative projects built for ambitious founders.",
     type: "website",
     url: "https://millenniaworks.com/work",
@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Portfolio — Millennia Works",
+    title: "Selected Work, Books, Brand, AI Media and 3D | Millennia Works",
     description: "Brand, digital, and creative projects built for ambitious founders.",
   },
 };

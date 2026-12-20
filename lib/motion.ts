@@ -21,12 +21,12 @@ export const REVEAL_EASE: [number, number, number, number] = [0.215, 0.61, 0.355
 // Expo-out — kept for hover interactions, where a crisp quick-then-settle is wanted.
 export const EXPO_OUT: [number, number, number, number] = [0.16, 1, 0.3, 1];
 
-export const REVEAL_DISTANCE = 36; // px — fade-rise offset
-export const REVEAL_DURATION = 1.1; // s — reveal duration
-export const REVEAL_STAGGER = 0.1; // s — between siblings (spec 80–120ms)
+export const REVEAL_DISTANCE = 14; // px — fade-rise offset
+export const REVEAL_DURATION = 0.55; // s — reveal duration
+export const REVEAL_STAGGER = 0.04; // s — between siblings (spec 80–120ms)
 export const HOVER_DURATION = 0.5; // s — hover transitions
-export const SETTLE_DURATION = 1.2; // s — image scale-settle on enter
-export const SETTLE_SCALE = 1.06; // starting scale for image settle
+export const SETTLE_DURATION = 0.65; // s — image scale-settle on enter
+export const SETTLE_SCALE = 1.02; // starting scale for image settle
 
 // Deepened shadow for the card hover-lift.
 export const CARD_LIFT_SHADOW = "0 24px 48px -16px rgba(0, 0, 0, 0.55)";

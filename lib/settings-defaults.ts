@@ -7,9 +7,9 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   heroEyebrow: "Millennia Works",
   heroTitleLine1: "From Idea",
   heroTitleLine2: "To Empire.",
-  heroSubtitle: "A studio of specialists — design, publishing, AI content, and development — working as one team to build brands that last.",
-  heroCtaPrimaryLabel: "Start a Project",
-  heroCtaSecondaryLabel: "See the Work",
+  heroSubtitle: "Millennia Works helps authors, founders and product brands look established and sell with confidence, from book covers and interiors to brand identity, websites, AI media and 3D product animation.",
+  heroCtaPrimaryLabel: "Request a quote",
+  heroCtaSecondaryLabel: "See recent work",
 
   heroMediaType: "color",
   heroVideoUrl: "",
@@ -28,8 +28,8 @@ export const DEFAULT_SETTINGS: SiteSettings = {
   whatsappNumber: "",
   bookingLink: "",
 
-  metaTitle: "Millennia Works — From Idea To Empire",
-  metaDescription: "Premium brand, content, and digital agency for founders building what lasts.",
+  metaTitle: "Book Cover Design, Brand and 3D Product Animation | Millennia Works",
+  metaDescription: "Book cover design, interior formatting, brand identity, websites, AI media and 3D product animation from one studio.",
   ogImageUrl: "",
 
   announcementBar: {
@@ -41,5 +41,12 @@ export const DEFAULT_SETTINGS: SiteSettings = {
 
   servicesEnabled: Object.fromEntries(PROJECT_CATEGORIES.map((c) => [c, true])),
 
-  socialLinks: [],
+  socialLinks: [
+    { label: "Instagram", url: "https://www.instagram.com/millenniaworks_" },
+    { label: "LinkedIn", url: "https://www.linkedin.com/company/millennia-works/" },
+    { label: "Behance", url: "https://www.behance.net/millenniaworks" },
+    { label: "YouTube", url: "https://www.youtube.com/@themillenniaworks" },
+    { label: "Pinterest", url: "https://www.pinterest.com/millenniaworks/" },
+    { label: "TikTok", url: "https://www.tiktok.com/@millenniaworks_" },
+  ],
 };

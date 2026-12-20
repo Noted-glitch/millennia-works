@@ -1,7 +1,10 @@
 import { getAdminDb } from "@/lib/firebase-admin";
 import type { BlogPost } from "@/lib/types";
 
+const EXCLUDED_PUBLIC_SLUGS = new Set(["the-best-it-can-be"]);
+
 export async function getPostBySlugServer(slug: string): Promise<BlogPost | null> {
+  if (EXCLUDED_PUBLIC_SLUGS.has(slug)) return null;
   const db = getAdminDb();
   if (!db) return null;
   try {
@@ -22,7 +25,9 @@ export async function getPublishedPostsServer(): Promise<BlogPost[]> {
   if (!db) return [];
   try {
     const snapshot = await db.collection("posts").where("status", "==", "published").get();
-    return snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as BlogPost[];
+    return (snapshot.docs.map((doc) => ({ id: doc.id, ...doc.data() })) as BlogPost[]).filter(
+      (post) => !EXCLUDED_PUBLIC_SLUGS.has(post.slug)
+    );
   } catch (err) {
     console.error("getPublishedPostsServer failed —", err);
     return [];

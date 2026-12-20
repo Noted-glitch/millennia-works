@@ -246,7 +246,7 @@ export function WorkContent({ slug }: { slug: string }) {
                 Want results<br /><span className="text-accent italic">like this?</span>
               </h2>
               <a
-                href="/#contact"
+                href="/contact"
                 className="btn btn-primary"
               >
                 Let&apos;s talk
