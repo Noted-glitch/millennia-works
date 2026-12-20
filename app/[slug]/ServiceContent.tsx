@@ -44,9 +44,9 @@ export function ServiceContent({ slug }: { slug: string }) {
           getPublishedPosts(),
         ]);
         if (cancelled) return;
-        setProjects(allProjects.filter((p) => p.category === svc.category).slice(0, 3));
-        setTestimonials(allTestimonials.filter((t) => t.category === svc.category).slice(0, 2));
-        setPosts(allPosts.filter((p) => p.category === svc.category).slice(0, 3));
+        setProjects(allProjects.filter((p) => p.category === svc.category));
+        setTestimonials(allTestimonials.filter((t) => t.category === svc.category));
+        setPosts(allPosts.filter((p) => p.category === svc.category));
       } catch (err) {
         console.error("Failed to load service page:", err);
         if (!cancelled) setNotFound(true);
@@ -169,7 +169,7 @@ export function ServiceContent({ slug }: { slug: string }) {
                   {...reveal.props()}
                   className="text-center mb-16"
                 >
-                  <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">Selected work</p>
+                  <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">All work</p>
                   <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">In this <span className="text-accent italic">discipline.</span></h2>
                 </motion.div>
                 <div className="grid md:grid-cols-3 gap-6">
