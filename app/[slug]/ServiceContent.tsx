@@ -78,7 +78,7 @@ export function ServiceContent({ slug }: { slug: string }) {
           <div className="text-center max-w-md">
             <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">Not found</p>
             <h1 className="font-[family-name:var(--font-playfair)] text-display font-normal mb-6">Service not found.</h1>
-            <p className="text-champagne/70 mb-8">This service may have been moved or removed.</p>
+            <p className="text-champagne/90 mb-8">This service may have been moved or removed.</p>
             <a href="/services" className="link-underline inline-block text-accent text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] hover:text-pearl transition-colors">← All services</a>
           </div>
         </section>
@@ -128,6 +128,36 @@ export function ServiceContent({ slug }: { slug: string }) {
                     </motion.li>
                   ))}
                 </ul>
+              </div>
+            </section>
+          )}
+
+          {(slug === "publishing-books" || slug === "3d-motion") && (
+            <section className="py-26 md:py-36 px-6 border-t border-accent/10 bg-graphite/30">
+              <div className="max-w-6xl mx-auto">
+                <div className="text-center mb-14">
+                  <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">Process and pricing</p>
+                  <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">
+                    {slug === "publishing-books" ? <>From manuscript to <span className="text-accent italic">shelf ready files.</span></> : <>From product file to <span className="text-accent italic">scroll stopping film.</span></>}
+                  </h2>
+                  <p className="text-champagne/90 text-lg mt-8">
+                    {slug === "publishing-books" ? "Book cover and interior formatting packages start at $450." : "3D product animation starts at $695."} Final quote follows a short brief, with scope and delivery date agreed before work begins.
+                  </p>
+                </div>
+                <ol className="grid md:grid-cols-4 gap-6">
+                  {(slug === "publishing-books"
+                    ? ["Share your manuscript, trim size and launch goal.", "Review cover directions and sample interior pages.", "Refine the chosen design across cover, interior and workbook files.", "Receive organised print and digital release files ready to upload."]
+                    : ["Share product files, references and where the film will run.", "Review early frames for angle, light and movement.", "Refine materials, pacing and final product details.", "Receive release files sized for social, ads and launch pages."]
+                  ).map((step, i) => (
+                    <li key={step} className="border border-accent/20 p-7 bg-navy/60">
+                      <p className="text-accent text-xs tracking-widest uppercase mb-5 font-[family-name:var(--font-montserrat)]">Step {i + 1}</p>
+                      <p className="text-champagne/90 leading-relaxed">{step}</p>
+                    </li>
+                  ))}
+                </ol>
+                <div className="text-center mt-12">
+                  <a href="/contact" className="btn btn-primary">Request a quote</a>
+                </div>
               </div>
             </section>
           )}
@@ -239,7 +269,7 @@ export function ServiceContent({ slug }: { slug: string }) {
                       )}
                       <div className="p-6 flex-1 flex flex-col">
                         <h3 className="font-[family-name:var(--font-playfair)] text-xl mb-3 group-hover:text-accent transition-colors leading-tight">{p.title}</h3>
-                        <p className="text-champagne/70 text-sm leading-relaxed mb-4 line-clamp-3">{p.excerpt}</p>
+                        <p className="text-champagne/90 text-sm leading-relaxed mb-4 line-clamp-3">{p.excerpt}</p>
                         <p className="text-taupe text-[10px] tracking-widest uppercase font-[family-name:var(--font-montserrat)] mt-auto">{formatDate(p.publishedAt)}</p>
                       </div>
                     </motion.a>
@@ -258,7 +288,7 @@ export function ServiceContent({ slug }: { slug: string }) {
               <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal mb-10">
                 Ready for <span className="text-accent italic">{service.title.toLowerCase()}?</span>
               </h2>
-              <a href="/#contact" className="btn btn-primary">Start a project</a>
+              <a href="/contact" className="btn btn-primary">Request a quote</a>
             </motion.div>
           </section>
         </>

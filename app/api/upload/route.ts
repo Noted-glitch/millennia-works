@@ -8,14 +8,20 @@ import { slugify } from "@/lib/slug";
 // firebase-admin and the AWS SDK both need the Node runtime (not Edge).
 export const runtime = "nodejs";
 
-const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+const MAX_VIDEO_BYTES = 10 * 1024 * 1024; // 10 MB
 
 // Allowed image MIME types mapped to the canonical extension we store under.
-const ALLOWED_TYPES: Record<string, string> = {
+const ALLOWED_IMAGE_TYPES: Record<string, string> = {
   "image/jpeg": "jpg",
   "image/png": "png",
   "image/webp": "webp",
   "image/gif": "gif",
+};
+
+const ALLOWED_VIDEO_TYPES: Record<string, string> = {
+  "video/mp4": "mp4",
+  "video/webm": "webm",
 };
 
 const CATEGORIES = new Set(["portfolio", "blog", "settings"]);
@@ -88,28 +94,40 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "No file provided." }, { status: 400 });
   }
 
-  // 3. Validate type and size.
-  const ext = ALLOWED_TYPES[file.type];
-  if (!ext) {
+  // 3. Validate type and size. Video loops are portfolio only.
+  const isVideo = file.type in ALLOWED_VIDEO_TYPES;
+  if (isVideo && category !== "portfolio") {
     return NextResponse.json(
-      { error: "Unsupported file type. Use JPEG, PNG, WebP, or GIF." },
+      { error: "Video uploads are only allowed for portfolio projects." },
       { status: 415 },
     );
   }
-  if (file.size > MAX_BYTES) {
+  const ext = ALLOWED_IMAGE_TYPES[file.type] || ALLOWED_VIDEO_TYPES[file.type];
+  if (!ext) {
     return NextResponse.json(
-      { error: "File too large. Maximum size is 5 MB." },
+      { error: "Unsupported file type. Use JPEG, PNG, WebP, GIF, MP4, or WebM." },
+      { status: 415 },
+    );
+  }
+  const maxBytes = isVideo ? MAX_VIDEO_BYTES : MAX_IMAGE_BYTES;
+  if (file.size > maxBytes) {
+    return NextResponse.json(
+      { error: `File too large. Maximum size is ${isVideo ? 10 : 5} MB.` },
       { status: 413 },
     );
   }
 
-  // 4. Optimise: convert to WebP (max 2000px, quality 85). GIFs are stored as-is.
+  // 4. Optimise images to WebP. GIFs and videos are stored as-is.
   const raw = Buffer.from(await file.arrayBuffer());
   let body: Buffer;
   let contentType: string;
   let finalExt: string;
 
-  if (file.type === "image/gif") {
+  if (isVideo) {
+    body = raw;
+    contentType = file.type;
+    finalExt = ext;
+  } else if (file.type === "image/gif") {
     body = raw;
     contentType = "image/gif";
     finalExt = "gif";
@@ -125,7 +143,7 @@ export async function POST(request: Request) {
 
   // 5. Build a unique key and upload to R2.
   const baseName = file.name.replace(/\.[^./\\]+$/, "");
-  const slug = slugify(baseName) || "image";
+  const slug = slugify(baseName) || (isVideo ? "video" : "image");
   const key = `${category}/${Date.now()}-${slug}.${finalExt}`;
 
   try {

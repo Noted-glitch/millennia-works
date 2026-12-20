@@ -5,8 +5,18 @@ import { motion } from "framer-motion";
 import { useSettings } from "@/lib/settings-context";
 import { useReveal } from "@/lib/motion";
 
+const SOCIALS = [
+  { label: "Instagram", url: "https://www.instagram.com/millenniaworks_" },
+  { label: "LinkedIn", url: "https://www.linkedin.com/company/millennia-works/" },
+  { label: "Behance", url: "https://www.behance.net/millenniaworks" },
+  { label: "YouTube", url: "https://www.youtube.com/@themillenniaworks" },
+  { label: "Pinterest", url: "https://www.pinterest.com/millenniaworks/" },
+  { label: "TikTok", url: "https://www.tiktok.com/@millenniaworks_" },
+];
+
 export function SiteFooter() {
   const { settings } = useSettings();
+  const socials = SOCIALS.map((s) => settings.socialLinks.find((x) => x.label.toLowerCase() === s.label.toLowerCase()) || s);
   const reveal = useReveal();
   const year = new Date().getFullYear();
 
@@ -19,8 +29,8 @@ export function SiteFooter() {
           Let&apos;s build something<br />
           <span className="text-gold italic">worth remembering.</span>
         </h2>
-        <a href="/#contact" className="btn btn-primary">
-          Start a project
+        <a href="/contact" className="btn btn-primary">
+          Request a quote
         </a>
       </motion.div>
 
@@ -45,18 +55,28 @@ export function SiteFooter() {
                 className="h-14 w-auto"
               />
             </a>
-            <p className="text-taupe text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)]">{settings.tagline}</p>
+            <p className="text-champagne/90 text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)]">{settings.tagline}</p>
+            <p className="text-champagne/80 text-xs">Based in Lagos. Working with clients in the United States, the United Kingdom, Canada and Australia.</p>
+            <nav aria-label="Services" className="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-xs text-champagne/90">
+              <a href="/publishing-books" className="hover:text-gold">Publishing and Books</a>
+              <a href="/brand-creative" className="hover:text-gold">Brand and Creative</a>
+              <a href="/web-app-development" className="hover:text-gold">Web and Apps</a>
+              <a href="/ai-content-media" className="hover:text-gold">AI Media</a>
+              <a href="/3d-motion" className="hover:text-gold">3D and Motion</a>
+              <a href="/work" className="hover:text-gold">Work</a>
+              <a href="/contact" className="hover:text-gold">Contact</a>
+            </nav>
           </div>
 
-          {settings.socialLinks.length > 0 && (
-            <div className="flex items-center gap-5 text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] text-taupe">
-              {settings.socialLinks.map((s) => (
+          {socials.length > 0 && (
+            <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-3 text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] text-champagne/90">
+              {socials.map((s) => (
                 <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="link-underline hover:text-gold transition-colors">{s.label}</a>
               ))}
             </div>
           )}
 
-          <p className="text-taupe text-xs">© {year} Millennia Works. All rights reserved.</p>
+          <p className="text-champagne/90 text-xs">© {year} Millennia Works. All rights reserved.</p>
         </div>
       </div>
     </footer>

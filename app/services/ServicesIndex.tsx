@@ -97,7 +97,7 @@ export default function ServicesIndex() {
             <div className="text-center mt-16">
               <p className="text-champagne/70 text-base mb-6">Not sure which one fits? Tell us what you&apos;re building.</p>
               <Link
-                href="/#contact"
+                href="/contact"
                 className="btn btn-primary"
               >
                 Start a project →

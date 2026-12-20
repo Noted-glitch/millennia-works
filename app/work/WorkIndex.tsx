@@ -7,6 +7,7 @@ import { slugify } from "@/lib/slug";
 import { useReveal } from "@/lib/motion";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ProjectMedia } from "@/components/ProjectMedia";
 import type { Project } from "@/lib/types";
 
 export default function WorkIndex() {
@@ -56,14 +57,9 @@ export default function WorkIndex() {
           {...reveal.onMount()}
           className="group relative block w-full h-[60vh] min-h-[380px] md:h-[72vh] overflow-hidden border-b border-gold/10"
         >
-          {projects[0].imageUrl && (
+          {(projects[0].videoUrl || projects[0].imageUrl) && (
             <motion.div {...reveal.imageSettle()} className="absolute inset-0">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={projects[0].imageUrl}
-                alt={projects[0].title}
-                className="w-full h-full object-cover opacity-70 group-hover:opacity-90 group-hover:scale-[1.02] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100"
-              />
+              <ProjectMedia project={projects[0]} eager className="h-full w-full object-cover opacity-70 transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.02] group-hover:opacity-90 motion-reduce:group-hover:scale-100" />
             </motion.div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-transparent" />
@@ -101,14 +97,9 @@ export default function WorkIndex() {
                   whileHover={reveal.cardHover()}
                   className="group aspect-[4/3] bg-graphite border border-gold/10 relative overflow-hidden hover:border-gold/40 transition-colors duration-[500ms] block"
                 >
-                  {p.imageUrl && (
+                  {(p.videoUrl || p.imageUrl) && (
                     <motion.div {...reveal.imageSettle()} className="absolute inset-0">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img
-                        src={p.imageUrl}
-                        alt={p.title}
-                        className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100"
-                      />
+                      <ProjectMedia project={p} className="h-full w-full object-cover opacity-60 transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:opacity-80 motion-reduce:group-hover:scale-100" />
                     </motion.div>
                   )}
                   <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent" />

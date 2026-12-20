@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   if (!post) {
     return {
-      title: `Post not found — ${settings.metaTitle}`,
+      title: `Post not found | ${settings.metaTitle}`,
       description: settings.metaDescription,
       robots: { index: false, follow: true },
     };
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   const images = ogImage ? [{ url: ogImage }] : [];
 
   return {
-    title: `${post.title} — Millennia Works`,
+    title: `${post.title} | Millennia Works`,
     description: post.excerpt,
     openGraph: {
       title: post.title,

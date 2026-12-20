@@ -5,14 +5,15 @@ import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { useSettings } from "@/lib/settings-context";
 
-export type SiteNavActiveLink = "home" | "services" | "about" | "work" | "blog" | "contact" | null;
+export type SiteNavActiveLink = "home" | "services" | "publishing" | "about" | "work" | "blog" | "contact" | null;
 
 const LINKS: { key: Exclude<SiteNavActiveLink, null>; label: string; href: string }[] = [
+  { key: "work", label: "Work", href: "/work" },
+  { key: "publishing", label: "Publishing", href: "/publishing-books" },
   { key: "services", label: "Services", href: "/services" },
   { key: "about", label: "About", href: "/#about" },
-  { key: "work", label: "Work", href: "/#work" },
   { key: "blog", label: "Blog", href: "/blog" },
-  { key: "contact", label: "Contact", href: "/#contact" },
+  { key: "contact", label: "Contact", href: "/contact" },
 ];
 
 export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink } = {}) {
@@ -74,7 +75,7 @@ export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink 
           </a>
 
           {/* Desktop links */}
-          <div className="hidden md:flex items-center gap-8 text-[13px] tracking-[0.15em] uppercase font-[family-name:var(--font-montserrat)] text-pearl/80">
+          <div className="hidden md:flex items-center gap-8 text-[13px] tracking-[0.15em] uppercase font-[family-name:var(--font-montserrat)] text-pearl">
             {LINKS.map((l) => (
               <a key={l.key} href={l.href} className={`link-underline [--underline-color:var(--color-gold)] transition-colors ${activeLink === l.key ? "text-gold" : "hover:text-gold"}`}>{l.label}</a>
             ))}
@@ -82,8 +83,8 @@ export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink 
 
           {/* Right side: CTA (desktop) + hamburger (mobile) */}
           <div className="flex items-center gap-4">
-            <a href="/#contact" className="hidden md:inline-flex items-center text-[13px] tracking-[0.15em] uppercase font-[family-name:var(--font-montserrat)] bg-gold text-navy px-6 py-2.5 rounded-[3px] hover:bg-gold/90 transition-colors duration-[400ms]">
-              Start a project
+            <a href="/contact" className="hidden md:inline-flex items-center text-[13px] tracking-[0.15em] uppercase font-[family-name:var(--font-montserrat)] bg-gold text-navy px-6 py-2.5 rounded-[3px] hover:bg-gold/90 transition-colors duration-[400ms]">
+              Request a quote
             </a>
 
             {/* Hamburger / close button */}
@@ -119,7 +120,7 @@ export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink 
                   href={l.href}
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.25, delay: 0.05 + i * 0.06 }}
+                  transition={{ duration: 0.25, delay: i * 0.03 }}
                   onClick={() => setMobileOpen(false)}
                   className={`font-[family-name:var(--font-playfair)] text-4xl py-5 border-b border-gold/10 transition-colors ${
                     activeLink === l.key ? "text-gold" : "text-pearl hover:text-gold"
@@ -138,14 +139,14 @@ export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink 
               className="mt-10 space-y-3"
             >
               <a
-                href="/#contact"
+                href="/contact"
                 onClick={() => setMobileOpen(false)}
                 className="block text-center bg-gold text-navy text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] px-6 py-4 rounded hover:bg-pearl transition-colors"
               >
-                Start a project
+                Request a quote
               </a>
               {settings.contactEmail && (
-                <p className="text-center text-taupe text-xs tracking-widest font-[family-name:var(--font-montserrat)]">
+                <p className="text-center text-champagne/90 text-xs tracking-widest font-[family-name:var(--font-montserrat)]">
                   {settings.contactEmail}
                 </p>
               )}

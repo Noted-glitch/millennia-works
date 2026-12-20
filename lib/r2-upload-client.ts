@@ -12,6 +12,8 @@ export type UploadCategory = "portfolio" | "blog" | "settings";
 
 export const ACCEPTED_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 export const MAX_BYTES = 5 * 1024 * 1024; // 5 MB
+export const ACCEPTED_VIDEO_TYPES = ["video/mp4", "video/webm"];
+export const MAX_VIDEO_BYTES = 10 * 1024 * 1024; // 10 MB
 
 /** Returns an error message if the file is invalid, or null if it's acceptable. */
 export function validateImageFile(file: File): string | null {
@@ -29,13 +31,21 @@ export function validateImageFile(file: File): string | null {
  * CDN URL. Throws with a user-facing message on validation, auth, or network
  * failure. `onProgress` (0–100) is optional.
  */
-export async function uploadImageToR2(
+export function validateVideoFile(file: File): string | null {
+  if (!ACCEPTED_VIDEO_TYPES.includes(file.type)) {
+    return "Unsupported video type. Use MP4 or WebM.";
+  }
+  if (file.size > MAX_VIDEO_BYTES) {
+    return "Video too large. Maximum size is 10 MB.";
+  }
+  return null;
+}
+
+async function uploadToR2(
   file: File,
   category: UploadCategory,
   onProgress?: (percent: number) => void,
 ): Promise<string> {
-  const validationError = validateImageFile(file);
-  if (validationError) throw new Error(validationError);
 
   const user = auth.currentUser;
   if (!user) {
@@ -77,6 +87,25 @@ export async function uploadImageToR2(
     xhr.onerror = () => reject(new Error("Network error during upload."));
     xhr.send(formData);
   });
+}
+
+export async function uploadImageToR2(
+  file: File,
+  category: UploadCategory,
+  onProgress?: (percent: number) => void,
+): Promise<string> {
+  const validationError = validateImageFile(file);
+  if (validationError) throw new Error(validationError);
+  return uploadToR2(file, category, onProgress);
+}
+
+export async function uploadVideoToR2(
+  file: File,
+  onProgress?: (percent: number) => void,
+): Promise<string> {
+  const validationError = validateVideoFile(file);
+  if (validationError) throw new Error(validationError);
+  return uploadToR2(file, "portfolio", onProgress);
 }
 
 /**

@@ -28,7 +28,7 @@ export default function NotFound() {
               Back to home
             </a>
             <a
-              href="/#contact"
+              href="/contact"
               className="btn btn-secondary"
             >
               Start a project
