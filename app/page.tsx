@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { getFeaturedProjects } from "@/lib/portfolio";
+import { getAllProjects, getFeaturedProjects } from "@/lib/portfolio";
 import { getFeaturedTestimonials } from "@/lib/testimonials";
 import { getFeaturedServices } from "@/lib/services";
 import { submitInquiry } from "@/lib/inquiries";
@@ -36,9 +36,23 @@ const HERO_OUTCOMES = [
 const STUDIO_STATS = [
   { figure: "8", label: "Specialists" },
   { figure: "7", label: "Core services" },
-  { figure: "10", label: "Portfolio projects" },
+  { figure: "34", label: "Portfolio projects" },
   { figure: "1", label: "Point of contact" },
 ];
+
+
+function ServiceIcon({ title }: { title: string }) {
+  const t = title.toLowerCase();
+  const path = t.includes("book") || t.includes("publish") ? "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"
+    : t.includes("3d") || t.includes("motion") ? "M12 2l9 5v10l-9 5-9-5V7l9-5zM12 12l9-5M12 12v10M12 12L3 7"
+    : t.includes("brand") ? "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z"
+    : t.includes("web") ? "M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01"
+    : t.includes("ai") || t.includes("media") || t.includes("content") ? "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
+    : t.includes("app") || t.includes("game") ? "M7 2h10v20H7zM11 18h2"
+    : t.includes("market") ? "M3 11l14-6v14L3 13v-2zM7 13v6a2 2 0 0 0 4 0v-4"
+    : "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z";
+  return (<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-6 h-10 w-10 text-gold transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] group-focus-visible:-translate-y-1.5"><path d={path} /></svg>);
+}
 
 export default function Home() {
   const { settings } = useSettings();
@@ -48,12 +62,23 @@ export default function Home() {
   const [testimonialsLoading, setTestimonialsLoading] = useState(true);
   const [services, setServices] = useState<Service[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
+  const [allProjects, setAllProjects] = useState<Project[]>([]);
+  const [workExpanded, setWorkExpanded] = useState(false);
+  const [workFilter, setWorkFilter] = useState("All");
+  const [proofTab, setProofTab] = useState(0);
+  const [proofPaused, setProofPaused] = useState(false);
+  const [compare, setCompare] = useState(52);
+  const [activeService, setActiveService] = useState(0);
+  const workControlsRef = useRef<HTMLDivElement>(null);
+  const compareRef = useRef<HTMLDivElement>(null);
+  const compareDragging = useRef(false);
 
   useEffect(() => {
     async function loadFeatured() {
       try {
-        const projects = await getFeaturedProjects();
+        const [projects, everyProject] = await Promise.all([getFeaturedProjects(), getAllProjects().catch(() => [])]);
         setFeaturedProjects(projects);
+        setAllProjects(everyProject.length ? everyProject : projects);
       } catch (err) {
         console.error("Failed to load featured projects:", err);
       } finally {
@@ -120,13 +145,15 @@ export default function Home() {
 
   const reveal = useReveal();
   const reduceMotion = useReducedMotion();
-  const [outcomeIndex, setOutcomeIndex] = useState(0);
   useEffect(() => {
-    if (reduceMotion) return;
-    const timer = window.setInterval(() => setOutcomeIndex((i) => (i + 1) % HERO_OUTCOMES.length), 3200);
+    if (reduceMotion || proofPaused) return;
+    const timer = window.setInterval(() => setProofTab((i) => (i + 1) % 3), 4200);
     return () => window.clearInterval(timer);
-  }, [reduceMotion]);
+  }, [reduceMotion, proofPaused]);
 
+  const workCategories = ["All", ...Array.from(new Set(allProjects.map((project) => project.category).filter(Boolean)))];
+  const filteredProjects = workFilter === "All" ? allProjects : allProjects.filter((project) => project.category === workFilter);
+  const visibleProjects = workExpanded ? filteredProjects : featuredProjects.slice(0, 6);
   const visibleServices = services.filter((s) => settings.servicesEnabled[s.category] !== false);
   // The CTA tile spans whatever cells remain in the last row so the hairline grid always closes cleanly.
   const ctaTileSpan = `${visibleServices.length % 2 === 0 ? "md:col-span-2" : ""} ${["lg:col-span-3", "lg:col-span-2", ""][visibleServices.length % 3]}`;
@@ -145,8 +172,8 @@ export default function Home() {
               <span className="relative block min-h-[2.1em] text-gold italic sm:min-h-[1.05em]">
                 <span className="sr-only">publish with confidence, launch products people remember, and build brands that sell.</span>
                 <AnimatePresence mode="wait" initial={false}>
-                  <motion.span key={reduceMotion ? 0 : outcomeIndex} aria-hidden="true" initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -14 }} transition={{ duration: 0.45, ease: "easeOut" }} className="block">
-                    {HERO_OUTCOMES[reduceMotion ? 0 : outcomeIndex]}
+                  <motion.span key={proofTab} aria-hidden="true" initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -14 }} transition={{ duration: 0.45, ease: "easeOut" }} className="block">
+                    {HERO_OUTCOMES[proofTab]}
                   </motion.span>
                 </AnimatePresence>
               </span>
@@ -165,83 +192,64 @@ export default function Home() {
             </ul>
           </div>
           <motion.div {...reveal.onMount(2)} className="w-full">
-            <div className="overflow-hidden rounded-[2rem] border border-gold/25 bg-[#111126] p-5 shadow-2xl shadow-black/40 sm:p-7">
+            <div className="overflow-hidden rounded-[2rem] border border-gold/25 bg-[#111126] p-5 shadow-2xl shadow-black/40 sm:p-7" onMouseEnter={() => setProofPaused(true)} onMouseLeave={() => setProofPaused(false)} onFocus={() => setProofPaused(true)} onBlur={() => setProofPaused(false)}>
               <div className="flex items-center justify-between gap-4 border-b border-gold/15 pb-5">
                 <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Selected work</p>
                 <p className="text-[11px] tracking-[0.2em] uppercase text-champagne/70 font-[family-name:var(--font-montserrat)]">From Idea To Empire</p>
               </div>
-              <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4" aria-label="Book cover design examples">
-                {[
-                  {
-                    title: "UNSHAKABLE",
-                    detail: "Book cover and interior",
-                    imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775901913-slide-01.webp",
-                    href: "/work/unshakable-book-design",
-                  },
-                  {
-                    title: "Building From Scratch",
-                    detail: "Book and workbook",
-                    imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775922192-slide-01.webp",
-                    href: "/work/building-from-scratch",
-                  },
-                  {
-                    title: "Gotcha Good",
-                    detail: "Fiction cover and interior",
-                    imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775999628-slide-01.webp",
-                    href: "/work/gotcha-good-fiction-book-cover-and-interior",
-                  },
-                ].map((cover) => (
-                  <a key={cover.title} href={cover.href} className="group relative block aspect-[3/4.4] min-w-0 overflow-hidden rounded-lg border border-white/20 bg-graphite shadow-lg shadow-black/30" aria-label={`View ${cover.title} in the Millennia Works portfolio`}>
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={cover.imageUrl} alt={`${cover.title} book cover design by Millennia Works`} loading="eager" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
-                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 pt-10 text-pearl sm:p-4 sm:pt-12">
-                      <span className="block font-[family-name:var(--font-playfair)] text-sm leading-[1.05] sm:text-xl">{cover.title}</span>
-                      <span className="mt-1 block text-[9px] leading-snug text-champagne/85 sm:text-[11px]">{cover.detail}</span>
-                    </span>
-                  </a>
+              <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Proof by discipline" onMouseEnter={() => setProofPaused(true)} onMouseLeave={() => setProofPaused(false)} onFocus={() => setProofPaused(true)} onBlur={() => setProofPaused(false)}>
+                {["Books", "3D Motion", "Brand and Web"].map((label, index) => (
+                  <button key={label} type="button" role="tab" aria-selected={proofTab === index} onClick={() => setProofTab(index)} className={`min-h-11 rounded-full border px-4 text-[11px] tracking-[0.16em] uppercase transition ${proofTab === index ? "border-gold bg-gold text-navy" : "border-gold/30 text-champagne hover:border-gold hover:text-gold"}`}>{label}</button>
                 ))}
               </div>
-              <div className="relative mt-4 aspect-video overflow-hidden rounded-2xl border border-gold/20 bg-black">
-                {reduceMotion ? (
-                  <a href="https://www.youtube.com/watch?v=aYeYJbZlLWo" target="_blank" rel="noreferrer" className="block h-full w-full" aria-label="Watch Baisu shoe 3D product animation on YouTube">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src="https://i.ytimg.com/vi/aYeYJbZlLWo/hqdefault.jpg" alt="Baisu shoe in a 3D product animation by Millennia Works" loading="lazy" className="h-full w-full object-cover" />
-                  </a>
-                ) : (
-                  <iframe
-                    src="https://www.youtube-nocookie.com/embed/aYeYJbZlLWo?autoplay=1&mute=1&loop=1&playlist=aYeYJbZlLWo&controls=0&modestbranding=1&rel=0&playsinline=1"
-                    title="Baisu shoe 3D product animation by Millennia Works"
-                    loading="lazy"
-                    allow="autoplay; encrypted-media; picture-in-picture"
-                    referrerPolicy="strict-origin-when-cross-origin"
-                    className="pointer-events-none absolute inset-0 h-full w-full scale-[1.02]"
-                  />
-                )}
-                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-5 pt-14">
-                  <p className="text-[10px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">3D product animation</p>
-                  <p className="mt-2 font-[family-name:var(--font-playfair)] text-2xl leading-tight text-pearl">Products, shown like heroes.</p>
-                </div>
-              </div>
-              <div className="mt-4 grid gap-4 sm:grid-cols-[1.25fr_0.75fr]">
-                <a href="https://www.youtube.com/watch?v=1DtLaFb1VfQ" target="_blank" rel="noreferrer" className="group relative block min-h-36 overflow-hidden rounded-2xl border border-gold/20 bg-black" aria-label="Watch Yocan Black Range 3D product animation on YouTube">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src="https://i.ytimg.com/vi/1DtLaFb1VfQ/hqdefault.jpg" alt="Yocan Black Range devices in a 3D product animation by Millennia Works" loading="lazy" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                  <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-                  <span className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
-                    <span>
-                      <span className="block text-[10px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Watch the film</span>
-                      <span className="mt-1 block font-[family-name:var(--font-playfair)] text-xl text-pearl">Yocan Black Range</span>
-                    </span>
-                    <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold text-sm text-navy">▶</span>
-                  </span>
-                </a>
-                <div className="flex flex-col justify-between rounded-2xl bg-gold p-5 text-navy">
-                  <p className="text-[10px] tracking-[0.25em] uppercase font-[family-name:var(--font-montserrat)]">One studio</p>
-                  <div>
-                    <p className="font-[family-name:var(--font-playfair)] text-3xl leading-none">Books, brand, AI, web and 3D.</p>
-                    <a href="/work" className="mt-5 inline-block text-xs font-semibold tracking-[0.18em] uppercase underline underline-offset-4">View the work</a>
+              <p aria-live="polite" className="mt-4 font-[family-name:var(--font-playfair)] text-xl text-pearl">{["Covers and interiors designed as one shelf ready set.", "Product films that turn features into hero moments.", "Identity and websites speaking one clear language."][proofTab]}</p>
+              <div aria-hidden="true" className="mt-3 h-px bg-gold/15"><div className="h-px bg-gold transition-all duration-700" style={{ width: `${((proofTab + 1) / 3) * 100}%` }} /></div>
+              <div key={proofTab} className="mt-6 min-h-[24rem] sm:min-h-[27rem]">
+                {proofTab === 0 && (
+                  <div className="grid grid-cols-3 gap-3 sm:gap-4" aria-label="Book cover design examples">
+                    {[
+                      { title: "UNSHAKABLE", imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775901913-slide-01.webp", href: "/work/unshakable-book-design" },
+                      { title: "Building From Scratch", imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775922192-slide-01.webp", href: "/work/building-from-scratch" },
+                      { title: "Gotcha Good", imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775999628-slide-01.webp", href: "/work/gotcha-good-fiction-book-cover-and-interior" },
+                    ].map((cover) => (
+                      <a key={cover.title} href={cover.href} className="group relative block aspect-[3/4.4] min-w-0 overflow-hidden rounded-lg border border-white/20 bg-graphite shadow-lg shadow-black/30" aria-label={`View ${cover.title} in the Millennia Works portfolio`}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={cover.imageUrl} alt={`${cover.title} book cover design by Millennia Works`} loading="eager" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
+                      </a>
+                    ))}
                   </div>
-                </div>
+                )}
+                {proofTab === 1 && (
+                  <div className="space-y-4">
+                    <div className="relative aspect-video overflow-hidden rounded-2xl border border-gold/20 bg-black">
+                      {reduceMotion ? (
+                        <a href="https://www.youtube.com/watch?v=aYeYJbZlLWo" target="_blank" rel="noreferrer" className="block h-full w-full" aria-label="Watch Baisu shoe 3D product animation on YouTube">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img src="https://i.ytimg.com/vi/aYeYJbZlLWo/hqdefault.jpg" alt="Baisu shoe in a 3D product animation by Millennia Works" className="h-full w-full object-cover" />
+                        </a>
+                      ) : (
+                        <iframe src="https://www.youtube-nocookie.com/embed/aYeYJbZlLWo?autoplay=1&mute=1&loop=1&playlist=aYeYJbZlLWo&controls=0&modestbranding=1&rel=0&playsinline=1" title="Baisu shoe 3D product animation by Millennia Works" allow="autoplay; encrypted-media; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" className="pointer-events-none absolute inset-0 h-full w-full scale-[1.02]" />
+                      )}
+                    </div>
+                    <a href="https://www.youtube.com/watch?v=1DtLaFb1VfQ" target="_blank" rel="noreferrer" className="group relative block aspect-[16/7] overflow-hidden rounded-2xl border border-gold/20 bg-black" aria-label="Watch Yocan Black Range 3D product animation on YouTube">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="https://i.ytimg.com/vi/1DtLaFb1VfQ/hqdefault.jpg" alt="Yocan Black Range devices in a 3D product animation by Millennia Works" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+                      <span aria-hidden="true" className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-gold text-sm text-navy">▶</span>
+                    </a>
+                  </div>
+                )}
+                {proofTab === 2 && (
+                  <div className="space-y-4">
+                    <a href="/work" className="block overflow-hidden rounded-2xl border border-gold/20 bg-black" aria-label="View brand and web work by Millennia Works">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/brand/og-fallback.png" alt="Millennia Works brand identity and website design" className="aspect-video w-full object-cover" />
+                    </a>
+                    <div className="flex items-center justify-between gap-5 rounded-2xl bg-gold p-5 text-navy">
+                      <p className="font-[family-name:var(--font-playfair)] text-3xl leading-none">Books, brand, AI, web and 3D.</p>
+                      <a href="/work" className="shrink-0 text-xs font-semibold tracking-[0.18em] uppercase underline underline-offset-4">View work</a>
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           </motion.div>
@@ -250,6 +258,38 @@ export default function Home() {
           {STUDIO_STATS.map((stat) => (
             <div key={stat.label}><p className="font-[family-name:var(--font-playfair)] text-4xl text-gold">{stat.figure}</p><p className="mt-2 text-[11px] tracking-[0.2em] uppercase text-champagne/90 font-[family-name:var(--font-montserrat)]">{stat.label}</p></div>
           ))}
+        </div>
+      </section>
+
+      <section aria-label="Before and after proof" className="border-t border-gold/10 px-6 py-20 md:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <p className="mb-5 text-xs tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">See the difference</p>
+            <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">Draft in. <span className="text-gold italic">Shelf ready out.</span></h2>
+            <p className="mt-7 max-w-[58ch] text-[17px] leading-[1.7] text-champagne">Drag the handle. Editing, cover hierarchy, interior rhythm and launch files are handled as one connected job, not separate handoffs.</p>
+            <ul className="mt-8 space-y-3 text-sm text-champagne/90">
+              {["Hierarchy a reader feels at a glance", "Shelf contrast that earns the click", "Print and ebook files ready to launch"].map((item) => <li key={item} className="flex gap-3"><span aria-hidden="true" className="text-gold">◆</span>{item}</li>)}
+            </ul>
+          </div>
+          <div className="relative overflow-hidden rounded-[2rem] border border-gold/25 bg-[#111126] shadow-2xl shadow-black/40">
+            <div ref={compareRef} role="presentation" className="relative aspect-[4/3] cursor-ew-resize touch-none select-none" onPointerDown={(e)=>{compareDragging.current=true; e.currentTarget.setPointerCapture(e.pointerId); const r=e.currentTarget.getBoundingClientRect(); setCompare(Math.min(92,Math.max(8,((e.clientX-r.left)/r.width)*100)));}} onPointerMove={(e)=>{if(!compareDragging.current) return; const r=e.currentTarget.getBoundingClientRect(); setCompare(Math.min(92,Math.max(8,((e.clientX-r.left)/r.width)*100)));}} onPointerUp={()=>{compareDragging.current=false;}} onPointerCancel={()=>{compareDragging.current=false;}}>
+              <div className="absolute inset-0 bg-[#111126] p-4 sm:p-6"><img src="https://cdn.millenniaworks.com/portfolio/1797775901913-slide-01.webp" alt="Finished UNSHAKABLE book cover design" draggable={false} className="mx-auto h-full w-auto max-w-full object-contain" /></div>
+              <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - compare}% 0 0)` }}>
+                <div className="absolute inset-0 bg-[#e8e0d0] p-8 text-[#2c2c2c] sm:p-12">
+                  <p className="text-[11px] tracking-[0.25em] uppercase">Manuscript draft</p>
+                  <p className="mt-8 font-[family-name:var(--font-playfair)] text-4xl leading-tight">Chapter One</p>
+                  <div className="mt-8 space-y-3" aria-hidden="true">{[92,100,84,96,72,100,88,60].map((w,i)=><div key={i} className="h-2 rounded bg-[#2c2c2c]/25" style={{width:`${w}%`}} />)}</div>
+                  <p className="mt-8 max-w-sm text-sm leading-relaxed text-[#2c2c2c]/70">Good words, waiting for structure, contrast and a cover that can sell them.</p>
+                </div>
+              </div>
+              <div aria-hidden="true" className="absolute inset-y-0 w-px bg-gold shadow-[0_0_24px_rgba(212,175,55,0.8)]" style={{ left: `${compare}%` }}><span className="absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold font-bold text-navy">↔</span></div>
+              <span className="absolute left-5 top-5 rounded-full bg-navy/85 px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-pearl">Before</span>
+              <span className="absolute right-5 top-5 rounded-full bg-gold px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-navy">After</span>
+            </div>
+            <label className="block border-t border-gold/15 p-5 text-xs tracking-[0.16em] uppercase text-champagne">Compare the transformation
+              <input aria-label="Compare manuscript draft with finished book cover" type="range" min="8" max="92" value={compare} onChange={(e)=>setCompare(Number(e.target.value))} className="compare-range mt-4 w-full" />
+            </label>
+          </div>
         </div>
       </section>
 
@@ -320,29 +360,33 @@ export default function Home() {
               ))}
             </div>
           ) : services.length === 0 ? (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-gold/10">
+            <>
+<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-gold/10">
               {servicePlaceholders.map((service, i) => (
                 <motion.div
                   key={service.tag}
                   {...reveal.props(i)}
-                  className="bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group"
+                  onMouseEnter={() => setActiveService(i)} onFocus={() => setActiveService(i)} tabIndex={0}
+                  className={`santom-card bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group ${activeService === i ? "outline outline-1 outline-gold/70" : ""}`}
                 >
-                  <p className="text-gold text-xs tracking-widest mb-6 font-[family-name:var(--font-montserrat)]">{service.tag}</p>
+                  <ServiceIcon title={service.title} /><p className="text-gold text-xs tracking-widest mb-6 font-[family-name:var(--font-montserrat)]">{service.tag}</p>
                   <h3 className="font-[family-name:var(--font-playfair)] text-2xl mb-4 group-hover:text-gold transition-colors">{service.title}</h3>
                   <p className="text-champagne/80 text-sm leading-relaxed">{service.shortDescription}</p>
                 </motion.div>
               ))}
             </div>
+            </>
           ) : (
-            <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-gold/10">
+            <>
+<div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-gold/10">
               {visibleServices.map((service, i) => (
                 <motion.a
                   key={service.id}
                   href={`/${service.slug}`}
                   {...reveal.props(i)}
-                  className="bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group cursor-pointer block"
+                  onMouseEnter={() => setActiveService(i)} onFocus={() => setActiveService(i)} className={`santom-card bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group cursor-pointer block ${activeService === i ? "outline outline-1 outline-gold/70" : ""}`}
                 >
-                  <p className="text-gold text-xs tracking-widest mb-6 font-[family-name:var(--font-montserrat)]">{service.tag}</p>
+                  <ServiceIcon title={service.title} /><p className="text-gold text-xs tracking-widest mb-6 font-[family-name:var(--font-montserrat)]">{service.tag}</p>
                   <h3 className="font-[family-name:var(--font-playfair)] text-2xl mb-4 group-hover:text-gold transition-colors">{service.title}</h3>
                   <p className="text-champagne/80 text-sm leading-relaxed mb-4">{service.shortDescription}</p>
                   <p className="text-gold text-[10px] tracking-widest uppercase font-[family-name:var(--font-montserrat)] opacity-0 group-hover:opacity-100 transition-opacity">Explore →</p>
@@ -359,6 +403,7 @@ export default function Home() {
                 </span>
               </motion.a>
             </div>
+            </>
           )}
         </div>
       </section>
@@ -380,6 +425,21 @@ export default function Home() {
             </div>
           </motion.div>
 
+          {!projectsLoading && featuredProjects.length > 0 && (
+            <div ref={workControlsRef} className="mb-10 scroll-mt-28 text-center">
+              {workExpanded && (
+                <div className="mb-8 flex flex-wrap justify-center gap-2" aria-label="Filter portfolio">
+                  {workCategories.map((category) => (
+                    <button key={category} type="button" aria-pressed={workFilter === category} onClick={() => { const top = workControlsRef.current?.getBoundingClientRect().top; setWorkFilter(category); requestAnimationFrame(() => { if (top !== undefined && workControlsRef.current) window.scrollBy({ top: workControlsRef.current.getBoundingClientRect().top - top }); }); }} className={`min-h-11 rounded-full border px-4 text-[11px] tracking-[0.14em] uppercase transition ${workFilter === category ? "border-gold bg-gold text-navy" : "border-gold/30 text-champagne hover:border-gold hover:text-gold"}`}>{category}</button>
+                  ))}
+                </div>
+              )}
+              <p aria-live="polite" className="mb-5 text-sm text-champagne/80">{workExpanded ? `Showing ${filteredProjects.length} projects` : `Showing ${visibleProjects.length} featured projects from ${allProjects.length || featuredProjects.length}`}</p>
+              <button type="button" onClick={() => { const top = workControlsRef.current?.getBoundingClientRect().top; setWorkExpanded((value) => !value); setWorkFilter("All"); requestAnimationFrame(() => { if (top !== undefined && workControlsRef.current) window.scrollBy({ top: workControlsRef.current.getBoundingClientRect().top - top }); }); }} className="btn btn-secondary" aria-expanded={workExpanded}>
+                {workExpanded ? "Show fewer" : "View all work"} →
+              </button>
+            </div>
+          )}
           {projectsLoading ? (
   <div className="grid md:grid-cols-3 gap-6">
     {Array.from({ length: 3 }).map((_, i) => (
@@ -388,14 +448,14 @@ export default function Home() {
   </div>
 ) : (
   <div className="grid md:grid-cols-3 gap-6">
-    {featuredProjects.map((p, i) => {
+    {visibleProjects.map((p, i) => {
       return (
         <motion.a
           key={p.id}
           href={`/work/${p.slug || slugify(p.title)}`}
           {...reveal.props(i)}
           whileHover={reveal.cardHover()}
-          className="aspect-[4/3] bg-graphite border border-gold/10 relative overflow-hidden hover:border-gold/40 transition-colors duration-[500ms] cursor-pointer group block"
+          className="santom-card aspect-[4/3] bg-graphite border border-gold/10 relative overflow-hidden hover:border-gold/60 transition-colors duration-[500ms] cursor-pointer group block"
         >
           <motion.div {...reveal.imageSettle()} className="absolute inset-0">
             <ProjectMedia project={p} className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100" />
@@ -411,13 +471,6 @@ export default function Home() {
     })}
   </div>
 )}
-          {!projectsLoading && featuredProjects.length > 0 && (
-            <div className="text-center mt-12">
-              <a href="/work" className="btn btn-secondary">
-                View all work →
-              </a>
-            </div>
-          )}
         </div>
       </section>
       )}

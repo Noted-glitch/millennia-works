@@ -32,7 +32,7 @@ export const SETTLE_SCALE = 1.02; // starting scale for image settle
 export const CARD_LIFT_SHADOW = "0 24px 48px -16px rgba(0, 0, 0, 0.55)";
 
 // Fires reveals slightly before the element is fully in view.
-const VIEWPORT = { once: true, margin: "0px 0px -10% 0px" } as const;
+const VIEWPORT = { once: true, margin: "0px 0px 25% 0px", amount: 0.01 } as const;
 
 /**
  * Reveal/hover prop factory that honors prefers-reduced-motion.
@@ -47,7 +47,7 @@ export function useReveal() {
     /** Scroll-triggered fade-rise, fires once. Pass sibling index for stagger. */
     props(index = 0) {
       return {
-        initial: reduced ? { opacity: 0 } : { opacity: 0, y: REVEAL_DISTANCE },
+        initial: false,
         whileInView: reduced ? { opacity: 1 } : { opacity: 1, y: 0 },
         viewport: VIEWPORT,
         transition: { duration: REVEAL_DURATION, ease: REVEAL_EASE, delay: index * REVEAL_STAGGER },
@@ -57,7 +57,7 @@ export function useReveal() {
     /** Same fade-rise but fires on mount — for above-the-fold hero content. */
     onMount(index = 0) {
       return {
-        initial: reduced ? { opacity: 0 } : { opacity: 0, y: REVEAL_DISTANCE },
+        initial: false,
         animate: reduced ? { opacity: 1 } : { opacity: 1, y: 0 },
         transition: { duration: REVEAL_DURATION, ease: REVEAL_EASE, delay: index * REVEAL_STAGGER },
       };
@@ -72,7 +72,7 @@ export function useReveal() {
     /** Image scale-settle: loads at 1.06 and settles to 1.0 as it enters view. */
     imageSettle() {
       return {
-        initial: reduced ? { scale: 1 } : { scale: SETTLE_SCALE },
+        initial: false,
         whileInView: { scale: 1 },
         viewport: VIEWPORT,
         transition: { duration: SETTLE_DURATION, ease: REVEAL_EASE },
@@ -82,7 +82,7 @@ export function useReveal() {
     /** Above-the-fold image: fades in and settles scale on mount. */
     mountImage() {
       return {
-        initial: reduced ? { opacity: 0 } : { opacity: 0, scale: SETTLE_SCALE },
+        initial: false,
         animate: reduced ? { opacity: 1 } : { opacity: 1, scale: 1 },
         transition: { duration: SETTLE_DURATION, ease: REVEAL_EASE },
       };
@@ -91,7 +91,7 @@ export function useReveal() {
     /** Masked line-reveal for a single headline line. Rises from below its own mask. */
     line(delay = 0) {
       return {
-        initial: reduced ? { opacity: 0 } : { y: "110%" },
+        initial: false,
         animate: reduced ? { opacity: 1 } : { y: 0 },
         transition: { duration: REVEAL_DURATION, ease: REVEAL_EASE, delay },
       };
