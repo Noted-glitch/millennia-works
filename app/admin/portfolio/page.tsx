@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "@/lib/firebase";
@@ -10,6 +10,7 @@ import { PROJECT_CATEGORIES, type Project } from "@/lib/types";
 import ImageUpload from "@/components/ImageUpload";
 import GalleryUpload from "@/components/GalleryUpload";
 import Select from "@/components/Select";
+import { uploadVideoToR2 } from "@/lib/r2-upload-client";
 
 const emptyProject: Omit<Project, "id" | "createdAt" | "updatedAt"> = {
   slug: "",
@@ -39,6 +40,9 @@ export default function PortfolioManager() {
   const [slugTouched, setSlugTouched] = useState(false);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [videoUploading, setVideoUploading] = useState(false);
+  const [videoProgress, setVideoProgress] = useState(0);
+  const videoInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (user) => {
@@ -147,6 +151,22 @@ export default function PortfolioManager() {
       setMessage("Save failed. Please try again.");
     } finally {
       setSaving(false);
+    }
+  }
+
+  async function handleVideoUpload(file: File) {
+    setVideoUploading(true);
+    setVideoProgress(0);
+    setMessage("");
+    try {
+      const url = await uploadVideoToR2(file, setVideoProgress);
+      setForm((prev) => ({ ...prev, videoUrl: url }));
+      setMessage("Video uploaded. Save the project to attach it.");
+    } catch (err) {
+      setMessage(err instanceof Error ? err.message : "Video upload failed.");
+    } finally {
+      setVideoUploading(false);
+      if (videoInputRef.current) videoInputRef.current.value = "";
     }
   }
 
@@ -276,7 +296,11 @@ export default function PortfolioManager() {
               <div>
                 <label className="block text-xs tracking-widest uppercase text-taupe mb-2 font-[family-name:var(--font-montserrat)]">Portfolio video URL</label>
                 <input type="url" value={form.videoUrl || ""} onChange={(e) => setForm({ ...form, videoUrl: e.target.value })} className="w-full bg-transparent border border-gold/30 text-pearl px-4 py-3 focus:outline-none focus:border-gold" placeholder="https://cdn.millenniaworks.com/..." />
-                <p className="text-taupe text-xs mt-2">Optional short MP4 loop. It autoplays muted on the work grid and project page.</p>
+                <input ref={videoInputRef} type="file" accept="video/mp4,video/webm" className="hidden" onChange={(e) => { const f = e.target.files?.[0]; if (f) handleVideoUpload(f); }} />
+                <button type="button" disabled={videoUploading} onClick={() => videoInputRef.current?.click()} className="mt-3 border border-gold/30 text-gold text-xs tracking-widest uppercase px-4 py-2 hover:bg-gold/10 transition-colors disabled:opacity-50 font-[family-name:var(--font-montserrat)]">
+                  {videoUploading ? `Uploading ${videoProgress}%` : "Upload video loop"}
+                </button>
+                <p className="text-taupe text-xs mt-2">Optional short MP4 or WebM loop, up to 10 MB. It autoplays muted on the homepage, work grid and project page.</p>
               </div>
               <div>
                 <label className="block text-xs tracking-widest uppercase text-taupe mb-2 font-[family-name:var(--font-montserrat)]">Video poster URL</label>
