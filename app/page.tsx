@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { getFeaturedProjects } from "@/lib/portfolio";
 import { getFeaturedTestimonials } from "@/lib/testimonials";
 import { getFeaturedServices } from "@/lib/services";
@@ -26,6 +26,12 @@ const servicePlaceholders = [
 ];
 
 // "The Studio" credibility strip — team depth first, single-contact simplicity last.
+const HERO_OUTCOMES = [
+  "publish with confidence.",
+  "launch products people remember.",
+  "build brands that sell.",
+];
+
 const STUDIO_STATS = [
   { figure: "8", label: "Specialists" },
   { figure: "7", label: "Core services" },
@@ -112,6 +118,13 @@ export default function Home() {
   }
 
   const reveal = useReveal();
+  const reduceMotion = useReducedMotion();
+  const [outcomeIndex, setOutcomeIndex] = useState(0);
+  useEffect(() => {
+    if (reduceMotion) return;
+    const timer = window.setInterval(() => setOutcomeIndex((i) => (i + 1) % HERO_OUTCOMES.length), 3200);
+    return () => window.clearInterval(timer);
+  }, [reduceMotion]);
 
   const visibleServices = services.filter((s) => settings.servicesEnabled[s.category] !== false);
   // The CTA tile spans whatever cells remain in the last row so the hairline grid always closes cleanly.
@@ -121,53 +134,59 @@ export default function Home() {
     <main className="min-h-screen bg-navy text-pearl">
       <SiteNav activeLink="home" />
 
-      <section className="relative min-h-screen flex flex-col px-6 pt-28 pb-12 overflow-hidden">
-        <HeroMedia
-          mediaType={settings.heroMediaType}
-          videoUrl={settings.heroVideoUrl}
-          videoPoster={settings.heroVideoPoster}
-          imageUrl={settings.heroImageUrl}
-          overlayOpacity={settings.heroOverlayOpacity}
-        />
-        <div className="relative z-10 flex-1 flex items-center justify-center">
-          <div className="text-center max-w-6xl mx-auto">
-          <motion.p {...reveal.onMount(0)} className="text-xs md:text-sm tracking-[0.25em] uppercase text-gold mb-8 font-[family-name:var(--font-montserrat)]">Books, Brand, AI Media, Web and 3D</motion.p>
-          {/* Hero headline — masked line-by-line reveal (design system §5.2). */}
-          <h1 className="font-[family-name:var(--font-playfair)] text-display-hero font-normal tracking-tight mb-10">
-            <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
-              <motion.span {...reveal.line(0)} className="block">{settings.heroTitleLine1}</motion.span>
-            </span>
-            <span className="block overflow-hidden py-[0.08em] -my-[0.08em]">
-              <motion.span {...reveal.line(0.05)} className="block text-gold italic">{settings.heroTitleLine2}</motion.span>
-            </span>
-          </h1>
-          <motion.p {...reveal.onMount(2)} className="text-[17px] md:text-[19px] text-champagne max-w-[65ch] mx-auto mb-10 leading-[1.7]">
-            Millennia Works helps authors, founders and product brands look established and sell with confidence, from book covers and interiors to brand identity, websites, AI media and 3D product animation.
-          </motion.p>
-          <motion.div {...reveal.onMount(3)} className="flex gap-4 justify-center flex-wrap">
-            <a href="/contact" className="btn btn-primary">Request a quote</a>
-            <a href="/work" className="btn btn-secondary">See recent work</a>
+      <section className="relative overflow-hidden px-6 pt-32 pb-16 md:pt-40 md:pb-20">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-40 top-24 h-[34rem] w-[34rem] rounded-full bg-gold/10 blur-3xl" />
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
+          <div>
+            <motion.p {...reveal.onMount(0)} className="mb-7 text-xs tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Books, Brand, AI Media, Web and 3D</motion.p>
+            <h1 className="font-[family-name:var(--font-playfair)] text-[clamp(3.2rem,7vw,6.8rem)] leading-[1.02] font-normal tracking-tight">
+              One studio to{" "}
+              <span className="relative block min-h-[2.1em] text-gold italic sm:min-h-[1.05em]">
+                <span className="sr-only">publish with confidence, launch products people remember, and build brands that sell.</span>
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span key={reduceMotion ? 0 : outcomeIndex} aria-hidden="true" initial={reduceMotion ? false : { opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? undefined : { opacity: 0, y: -14 }} transition={{ duration: 0.45, ease: "easeOut" }} className="block">
+                    {HERO_OUTCOMES[reduceMotion ? 0 : outcomeIndex]}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </h1>
+            <motion.p {...reveal.onMount(2)} className="mt-8 max-w-[58ch] text-[17px] leading-[1.7] text-champagne md:text-[19px]">
+              Millennia Works helps authors, founders and product brands look established from the first impression, with book design, brand identity, websites, AI media and 3D product animation under one roof.
+            </motion.p>
+            <motion.div {...reveal.onMount(3)} className="mt-10 flex flex-wrap gap-4">
+              <a href="/contact" className="btn btn-primary">Request a quote</a>
+              <a href="/work" className="btn btn-secondary">See recent work</a>
+            </motion.div>
+            <ul className="mt-9 space-y-3 text-sm text-champagne/90">
+              {["One point of contact from brief to launch", "Book packages from $450 and 3D animation from $695", "Based in Lagos, serving clients across four countries"].map((item) => (
+                <li key={item} className="flex gap-3"><span aria-hidden="true" className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-gold text-[11px] font-bold text-navy">✓</span>{item}</li>
+              ))}
+            </ul>
+          </div>
+          <motion.div {...reveal.onMount(2)} className="relative mx-auto w-full max-w-xl">
+            <div className="overflow-hidden rounded-t-[12rem] rounded-b-[2rem] border border-gold/30 shadow-2xl shadow-black/40">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/work/book-covers.jpg" alt="Book covers designed by Millennia Works" className="aspect-[4/5] w-full object-cover" fetchPriority="high" />
+            </div>
+            <div className="absolute -bottom-8 -left-4 w-40 overflow-hidden rounded-3xl border border-gold/40 shadow-xl shadow-black/50 sm:-left-12 sm:w-52">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/work/baisu.jpg" alt="Baisu shoe in a 3D product animation by Millennia Works" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+            </div>
+            <div className="absolute -right-3 top-16 hidden w-36 overflow-hidden rounded-3xl border border-gold/40 shadow-xl shadow-black/50 sm:block">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/work/elani.jpg" alt="Elani yoga knee pad in a 3D product animation by Millennia Works" className="aspect-[4/5] w-full object-cover" loading="lazy" />
+            </div>
+            <div className="absolute bottom-8 right-4 rounded-2xl bg-pearl px-5 py-4 text-navy shadow-xl">
+              <p className="font-[family-name:var(--font-playfair)] text-2xl leading-none">From Idea</p>
+              <p className="mt-1 text-xs tracking-[0.2em] uppercase">To Empire</p>
+            </div>
           </motion.div>
-          <motion.p {...reveal.onMount(4)} className="text-champagne/90 text-sm mt-8">Based in Lagos, working with clients in the United States, the United Kingdom, Canada and Australia.</motion.p>
-          </div>
         </div>
-
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.4, delay: 0.15 }}
-          className="relative z-10 mt-10"
-        >
-          <div className="max-w-5xl mx-auto pt-6 border-t border-gold/20 flex justify-center gap-6 md:gap-10 flex-wrap text-[10px] tracking-[0.3em] text-champagne/90 font-[family-name:var(--font-montserrat)]">
-            <span>BRAND</span>
-            <span>AI MEDIA</span>
-            <span>PUBLISHING</span>
-            <span>WEB</span>
-            <span>MARKETING</span>
-            <span>APPS</span>
-            <span>3D &amp; MOTION</span>
-          </div>
-        </motion.div>
+        <div className="relative z-10 mx-auto mt-24 grid max-w-7xl grid-cols-2 gap-6 border-y border-gold/20 py-7 text-center md:grid-cols-4">
+          {STUDIO_STATS.map((stat) => (
+            <div key={stat.label}><p className="font-[family-name:var(--font-playfair)] text-4xl text-gold">{stat.figure}</p><p className="mt-2 text-[11px] tracking-[0.2em] uppercase text-champagne/90 font-[family-name:var(--font-montserrat)]">{stat.label}</p></div>
+          ))}
+        </div>
       </section>
 
       <section aria-label="Choose your path" className="py-20 md:py-28 px-6 border-t border-gold/10">
@@ -351,6 +370,11 @@ export default function Home() {
             <p className="text-champagne/80 text-[17px] md:text-[19px] leading-[1.7] max-w-[65ch] mx-auto">
               Hiring separate specialists means managing separate people, timelines, and standards — and hoping they add up to something coherent. With Millennia Works, the specialists already work together. The person designing your cover talks to the person formatting your interior. The brand designer and the developer share one vision. You get the depth of a full team with the simplicity of a single point of contact.
             </p>
+            <ul className="mx-auto mt-12 grid max-w-3xl gap-4 text-left sm:grid-cols-2">
+              {["Cover and interior designed as one set", "Brand and website speaking the same language", "Product visuals ready for social and ads", "One brief, one timeline, one point of contact"].map((item) => (
+                <li key={item} className="flex gap-3 border border-gold/20 bg-graphite/30 p-5 text-champagne"><span aria-hidden="true" className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-gold text-xs font-bold text-navy">✓</span>{item}</li>
+              ))}
+            </ul>
           </motion.div>
         </div>
       </section>
