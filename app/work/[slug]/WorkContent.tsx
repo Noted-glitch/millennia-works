@@ -7,6 +7,7 @@ import { slugify } from "@/lib/slug";
 import { useReveal } from "@/lib/motion";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ProjectMedia } from "@/components/ProjectMedia";
 import type { Project } from "@/lib/types";
 
 export function WorkContent({ slug }: { slug: string }) {
@@ -23,7 +24,7 @@ export function WorkContent({ slug }: { slug: string }) {
         const [match, all] = await Promise.all([getProjectBySlug(slug), getAllProjects()]);
         if (!match) { setNotFound(true); return; }
         setProject(match);
-        setRelated(all.filter((p) => p.id !== match.id && p.imageUrl).slice(0, 3));
+        setRelated(all.filter((p) => p.id !== match.id && (p.videoUrl || p.imageUrl)).slice(0, 3));
       } catch (err) {
         console.error("Failed to load project:", err);
         setNotFound(true);
@@ -99,13 +100,12 @@ export function WorkContent({ slug }: { slug: string }) {
                 </div>
               </motion.div>
 
-              {project.imageUrl && (
+              {(project.videoUrl || project.imageUrl) && (
                 <motion.div
                   {...reveal.mountImage()}
                   className="aspect-[16/9] bg-graphite overflow-hidden border border-accent/10"
                 >
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={project.imageUrl} alt={project.title} className="w-full h-full object-cover" />
+                  <ProjectMedia project={project} eager className="h-full w-full object-cover" />
                 </motion.div>
               )}
             </div>
@@ -123,15 +123,19 @@ export function WorkContent({ slug }: { slug: string }) {
                 <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">About the project</p>
                 <p className="text-champagne text-[17px] md:text-[19px] leading-[1.7] max-w-[65ch]">{project.description}</p>
 
-                {project.projectUrl && (
-                  <a
-                    href={project.projectUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-primary mt-10"
-                  >
-                    View live project ↗
-                  </a>
+                {(project.projectUrl || project.youtubeUrl) && (
+                  <div className="mt-10 flex flex-wrap gap-4">
+                    {project.projectUrl && (
+                      <a href={project.projectUrl} target="_blank" rel="noopener noreferrer" className="btn btn-primary">
+                        View live project ↗
+                      </a>
+                    )}
+                    {project.youtubeUrl && (
+                      <a href={project.youtubeUrl} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                        Watch full film ↗
+                      </a>
+                    )}
+                  </div>
                 )}
               </motion.div>
 
@@ -219,8 +223,7 @@ export function WorkContent({ slug }: { slug: string }) {
                       className="group aspect-[4/3] bg-graphite border border-accent/10 relative overflow-hidden hover:border-accent/40 transition-colors duration-[500ms]"
                     >
                       <motion.div {...reveal.imageSettle()} className="absolute inset-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={p.imageUrl} alt={p.title} className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100" />
+                        <ProjectMedia project={p} className="h-full w-full object-cover opacity-60 transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:opacity-80 motion-reduce:group-hover:scale-100" />
                       </motion.div>
                       <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-transparent" />
                       <div className="absolute bottom-0 left-0 right-0 p-6">

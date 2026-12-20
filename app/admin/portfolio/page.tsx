@@ -18,6 +18,9 @@ const emptyProject: Omit<Project, "id" | "createdAt" | "updatedAt"> = {
   description: "",
   imageUrl: "",
   galleryImageUrls: [],
+  videoUrl: "",
+  videoPosterUrl: "",
+  youtubeUrl: "",
   client: "",
   year: new Date().getFullYear().toString(),
   projectUrl: "",
@@ -77,6 +80,9 @@ export default function PortfolioManager() {
       description: p.description,
       imageUrl: p.imageUrl,
       galleryImageUrls: p.galleryImageUrls || [],
+      videoUrl: p.videoUrl || "",
+      videoPosterUrl: p.videoPosterUrl || "",
+      youtubeUrl: p.youtubeUrl || "",
       client: p.client,
       year: p.year,
       projectUrl: p.projectUrl,
@@ -264,6 +270,25 @@ export default function PortfolioManager() {
             <div>
               <label className="block text-xs tracking-widest uppercase text-taupe mb-2 font-[family-name:var(--font-montserrat)]">Project URL / Case study</label>
               <input type="url" value={form.projectUrl} onChange={(e) => setForm({ ...form, projectUrl: e.target.value })} className="w-full bg-transparent border border-gold/30 text-pearl px-4 py-3 focus:outline-none focus:border-gold" placeholder="https://..." />
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-5">
+              <div>
+                <label className="block text-xs tracking-widest uppercase text-taupe mb-2 font-[family-name:var(--font-montserrat)]">Portfolio video URL</label>
+                <input type="url" value={form.videoUrl || ""} onChange={(e) => setForm({ ...form, videoUrl: e.target.value })} className="w-full bg-transparent border border-gold/30 text-pearl px-4 py-3 focus:outline-none focus:border-gold" placeholder="https://cdn.millenniaworks.com/..." />
+                <p className="text-taupe text-xs mt-2">Optional short MP4 loop. It autoplays muted on the work grid and project page.</p>
+              </div>
+              <div>
+                <label className="block text-xs tracking-widest uppercase text-taupe mb-2 font-[family-name:var(--font-montserrat)]">Video poster URL</label>
+                <input type="url" value={form.videoPosterUrl || ""} onChange={(e) => setForm({ ...form, videoPosterUrl: e.target.value })} className="w-full bg-transparent border border-gold/30 text-pearl px-4 py-3 focus:outline-none focus:border-gold" placeholder="https://cdn.millenniaworks.com/..." />
+                <p className="text-taupe text-xs mt-2">Optional still frame. The project image is used when this is empty.</p>
+              </div>
+            </div>
+
+            <div>
+              <label className="block text-xs tracking-widest uppercase text-taupe mb-2 font-[family-name:var(--font-montserrat)]">YouTube full film URL</label>
+              <input type="url" value={form.youtubeUrl || ""} onChange={(e) => setForm({ ...form, youtubeUrl: e.target.value })} className="w-full bg-transparent border border-gold/30 text-pearl px-4 py-3 focus:outline-none focus:border-gold" placeholder="https://www.youtube.com/watch?v=..." />
+              <p className="text-taupe text-xs mt-2">Optional full film link shown on the project page.</p>
             </div>
 
             <div className="grid md:grid-cols-2 gap-5">

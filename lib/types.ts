@@ -6,6 +6,9 @@ export interface Project {
   description: string;
   imageUrl: string;
   galleryImageUrls?: string[];
+  videoUrl?: string;
+  videoPosterUrl?: string;
+  youtubeUrl?: string;
   client: string;
   year: string;
   projectUrl: string;

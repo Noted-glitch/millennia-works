@@ -171,17 +171,33 @@ export default function Home() {
               </div>
               <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4" aria-label="Book cover design examples">
                 {[
-                  { title: "UNSHAKABLE", author: "Book cover and interior", tone: "bg-gradient-to-b from-[#e8c96a] to-[#b8912f] text-navy" },
-                  { title: "Building From Scratch", author: "Book and workbook", tone: "bg-gradient-to-b from-pearl to-champagne text-navy" },
-                  { title: "Gotcha Good", author: "Fiction cover and interior", tone: "bg-gradient-to-b from-[#34344d] to-[#17172b] text-champagne" },
+                  {
+                    title: "UNSHAKABLE",
+                    detail: "Book cover and interior",
+                    imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775901913-slide-01.webp",
+                    href: "/work/unshakable-book-design",
+                  },
+                  {
+                    title: "Building From Scratch",
+                    detail: "Book and workbook",
+                    imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775922192-slide-01.webp",
+                    href: "/work/building-from-scratch",
+                  },
+                  {
+                    title: "Gotcha Good",
+                    detail: "Fiction cover and interior",
+                    imageUrl: "https://cdn.millenniaworks.com/portfolio/1797775999628-slide-01.webp",
+                    href: "/work/gotcha-good-fiction-book-cover-and-interior",
+                  },
                 ].map((cover) => (
-                  <div key={cover.title} className={`flex aspect-[3/4.4] min-w-0 flex-col justify-between rounded-lg border border-white/20 p-3 shadow-lg shadow-black/30 sm:p-4 ${cover.tone}`}>
-                    <span className="text-[8px] tracking-[0.22em] uppercase font-[family-name:var(--font-montserrat)]">Millennia Works</span>
-                    <span>
-                      <span className="block font-[family-name:var(--font-playfair)] text-base leading-[1.05] sm:text-2xl">{cover.title}</span>
-                      <span className="mt-2 block text-[9px] leading-snug opacity-75 sm:text-[11px]">{cover.author}</span>
+                  <a key={cover.title} href={cover.href} className="group relative block aspect-[3/4.4] min-w-0 overflow-hidden rounded-lg border border-white/20 bg-graphite shadow-lg shadow-black/30" aria-label={`View ${cover.title} in the Millennia Works portfolio`}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={cover.imageUrl} alt={`${cover.title} book cover design by Millennia Works`} loading="eager" className="absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-[1.03] motion-reduce:group-hover:scale-100" />
+                    <span className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent p-3 pt-10 text-pearl sm:p-4 sm:pt-12">
+                      <span className="block font-[family-name:var(--font-playfair)] text-sm leading-[1.05] sm:text-xl">{cover.title}</span>
+                      <span className="mt-1 block text-[9px] leading-snug text-champagne/85 sm:text-[11px]">{cover.detail}</span>
                     </span>
-                  </div>
+                  </a>
                 ))}
               </div>
               <div className="relative mt-4 aspect-video overflow-hidden rounded-2xl border border-gold/20 bg-black">
