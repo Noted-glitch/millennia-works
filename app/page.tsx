@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { getAllProjects, getFeaturedProjects } from "@/lib/portfolio";
 import { getFeaturedTestimonials } from "@/lib/testimonials";
 import { getFeaturedServices } from "@/lib/services";
@@ -53,6 +53,184 @@ function ServiceIcon({ title }: { title: string }) {
     : "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z";
   return (<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-6 h-10 w-10 text-gold transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] group-focus-visible:-translate-y-1.5"><path d={path} /></svg>);
 }
+
+const QUOTE_PATHS = [
+  {
+    id: "authors",
+    title: "Authors and publishers",
+    body: "Covers, interiors and workbooks that look ready for the shelf.",
+    service: "Publishing and Books",
+    starting: "Book cover and interior formatting packages start at $450.",
+    projects: ["Cover and interior package", "Cover design only", "Interior formatting", "Editing and proofreading", "Full publishing support"],
+  },
+  {
+    id: "founders",
+    title: "Founders and brands",
+    body: "Identity, websites and launch visuals with one point of contact.",
+    service: "Brand and Creative",
+    starting: "Final quote follows a short brief, with scope agreed before work begins.",
+    projects: ["Brand identity", "Website design and build", "AI media and content", "Launch campaign visuals", "Something else"],
+  },
+  {
+    id: "products",
+    title: "Product brands",
+    body: "3D animation and renders that make the product the hero.",
+    service: "3D and Motion",
+    starting: "3D product animation starts at $695.",
+    projects: ["3D product animation", "3D renders", "Social and ad cuts", "Launch film", "Something else"],
+  },
+] as const;
+
+const QUOTE_TIMELINES = ["As soon as possible", "Within one month", "One to three months", "Still planning"];
+const PROOF_TICKER = ["Book cover design", "Interior formatting", "Editing and proofreading", "3D product animation", "Brand identity", "Websites", "AI media", "34 portfolio projects", "One point of contact", "From Idea To Empire"];
+const JOURNEY = [
+  { title: "Brief", body: "You share the goal, the audience and the deadline in plain words." },
+  { title: "Design", body: "You review clear directions early, before detail locks in." },
+  { title: "Production", body: "Specialists build the work together, with one point of contact." },
+  { title: "Launch", body: "You receive organised files ready for shelf, site, social and ads." },
+];
+
+function ProofTicker() {
+  const row = (hidden: boolean) => (
+    <div aria-hidden={hidden || undefined} className="proof-ticker-row">
+      {PROOF_TICKER.map((item) => (
+        <span key={item} className="flex items-center gap-8 whitespace-nowrap">
+          <span>{item}</span>
+          <span aria-hidden="true" className="text-gold">◆</span>
+        </span>
+      ))}
+    </div>
+  );
+  return (
+    <section aria-label="Millennia Works proof points" className="proof-ticker border-y border-gold/15 py-5" tabIndex={0}>
+      <div className="proof-ticker-track">
+        {row(false)}
+        {row(true)}
+      </div>
+    </section>
+  );
+}
+
+function QuotePathPicker() {
+  const [step, setStep] = useState(0);
+  const [pathId, setPathId] = useState<string>("");
+  const [project, setProject] = useState("");
+  const [timeline, setTimeline] = useState("");
+  const path = QUOTE_PATHS.find((item) => item.id === pathId);
+  const summary = path && project && timeline
+    ? `I am in the ${path.title.toLowerCase()} group. I need ${project.toLowerCase()}. Timeline: ${timeline.toLowerCase()}. Please send a clear quote and next steps.`
+    : "";
+  const contactHref = path
+    ? `/contact?service=${encodeURIComponent(path.service)}&summary=${encodeURIComponent(summary)}&targetDate=${encodeURIComponent(timeline)}`
+    : "/contact";
+  const optionClass = (selected: boolean) =>
+    `min-h-14 w-full border p-5 text-left transition focus-visible:outline focus-visible:outline-2 focus-visible:outline-gold ${selected ? "border-gold bg-gold text-navy" : "border-gold/25 bg-graphite/30 text-pearl hover:border-gold/70"}`;
+
+  return (
+    <section aria-label="Start your quote" className="border-t border-gold/10 px-6 py-20 md:py-28">
+      <div className="mx-auto max-w-6xl">
+        <div className="mb-12 text-center">
+          <p className="mb-5 text-xs tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Start your quote</p>
+          <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">Three choices. <span className="text-gold italic">One clear brief.</span></h2>
+          <p className="mx-auto mt-7 max-w-[62ch] text-[17px] leading-[1.7] text-champagne">Pick your path, the project and the timeline. We carry your answers into the quote form, so you never start from a blank page.</p>
+        </div>
+
+        <div className="border border-gold/20 bg-[#111126] p-6 shadow-2xl shadow-black/30 md:p-10">
+          <div className="mb-8 flex items-center justify-between gap-4">
+            <p aria-live="polite" className="text-xs tracking-[0.2em] uppercase text-champagne font-[family-name:var(--font-montserrat)]">Step {Math.min(step + 1, 3)} of 3</p>
+            <div aria-hidden="true" className="h-px flex-1 bg-gold/15"><div className="h-px bg-gold transition-all duration-500" style={{ width: `${((Math.min(step, 2) + 1) / 3) * 100}%` }} /></div>
+          </div>
+
+          {step === 0 && (
+            <fieldset>
+              <legend className="mb-6 font-[family-name:var(--font-playfair)] text-3xl">Who are we building for?</legend>
+              <div className="grid gap-4 md:grid-cols-3">
+                {QUOTE_PATHS.map((item) => (
+                  <button key={item.id} type="button" aria-pressed={pathId === item.id} onClick={() => { setPathId(item.id); setProject(""); setStep(1); }} className={optionClass(pathId === item.id)}>
+                    <span className="block font-[family-name:var(--font-playfair)] text-2xl">{item.title}</span>
+                    <span className={`mt-3 block text-sm leading-relaxed ${pathId === item.id ? "text-navy/80" : "text-champagne/90"}`}>{item.body}</span>
+                    <span className={`mt-5 block text-xs tracking-[0.14em] uppercase ${pathId === item.id ? "text-navy" : "text-gold"}`}>{item.starting}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {step === 1 && path && (
+            <fieldset>
+              <legend className="mb-6 font-[family-name:var(--font-playfair)] text-3xl">What do you need first?</legend>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {path.projects.map((item) => (
+                  <button key={item} type="button" aria-pressed={project === item} onClick={() => { setProject(item); setStep(2); }} className={optionClass(project === item)}>
+                    <span className="font-[family-name:var(--font-playfair)] text-xl">{item}</span>
+                  </button>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+          {step === 2 && path && (
+            <fieldset>
+              <legend className="mb-6 font-[family-name:var(--font-playfair)] text-3xl">When should it land?</legend>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                {QUOTE_TIMELINES.map((item) => (
+                  <button key={item} type="button" aria-pressed={timeline === item} onClick={() => setTimeline(item)} className={optionClass(timeline === item)}>
+                    <span className="font-[family-name:var(--font-playfair)] text-xl">{item}</span>
+                  </button>
+                ))}
+              </div>
+              {timeline && (
+                <div aria-live="polite" className="mt-8 border border-gold/25 bg-gold/5 p-6">
+                  <p className="text-xs tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Your brief so far</p>
+                  <p className="mt-4 text-lg leading-relaxed text-champagne">{summary}</p>
+                  <p className="mt-3 text-sm text-champagne/90">{path.starting} Final quote follows scope and timeline.</p>
+                  <a href={contactHref} className="btn btn-primary mt-7">Continue to quote form</a>
+                </div>
+              )}
+            </fieldset>
+          )}
+
+          <div className="mt-9 flex flex-wrap items-center justify-between gap-4">
+            <button type="button" disabled={step === 0} onClick={() => setStep((value) => Math.max(0, value - 1))} className="min-h-11 text-xs tracking-[0.18em] uppercase text-champagne underline underline-offset-4 disabled:cursor-not-allowed disabled:opacity-40">Back</button>
+            <p className="text-sm text-champagne/80">Prefer the plain form? <a href="/contact" className="text-gold underline underline-offset-4">Open it here.</a></p>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function JourneyLine() {
+  const ref = useRef<HTMLElement>(null);
+  const reduceMotion = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ["start 80%", "end 45%"] });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+  return (
+    <section ref={ref} aria-label="From idea to empire journey" className="border-t border-gold/10 px-6 py-20 md:py-28">
+      <div className="mx-auto max-w-7xl">
+        <div className="mb-14 text-center">
+          <p className="mb-5 text-xs tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">From Idea To Empire</p>
+          <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">One journey. <span className="text-gold italic">No loose ends.</span></h2>
+        </div>
+        <div className="relative">
+          <div aria-hidden="true" className="absolute left-0 right-0 top-[7px] hidden h-px bg-gold/15 md:block" />
+          <motion.div aria-hidden="true" className="absolute left-0 right-0 top-[7px] hidden h-px origin-left bg-gold shadow-[0_0_18px_rgba(212,175,55,0.65)] md:block" style={{ scaleX: reduceMotion ? 1 : scaleX }} />
+          <ol className="grid gap-10 md:grid-cols-4 md:gap-6">
+            {JOURNEY.map((stage, index) => (
+              <li key={stage.title} className="relative pl-10 md:pl-0 md:pt-12">
+                <span aria-hidden="true" className="absolute left-0 top-0 flex h-4 w-4 rotate-45 border border-gold bg-navy md:left-0"><span className="m-auto h-1.5 w-1.5 bg-gold" /></span>
+                <p className="text-xs tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">0{index + 1}</p>
+                <h3 className="mt-3 font-[family-name:var(--font-playfair)] text-3xl">{stage.title}</h3>
+                <p className="mt-4 leading-relaxed text-champagne/90">{stage.body}</p>
+              </li>
+            ))}
+          </ol>
+        </div>
+      </div>
+    </section>
+  );
+}
+
 
 export default function Home() {
   const { settings } = useSettings();
@@ -261,6 +439,8 @@ export default function Home() {
         </div>
       </section>
 
+      <ProofTicker />
+
       <section aria-label="Before and after proof" className="border-t border-gold/10 px-6 py-20 md:py-28">
         <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.85fr_1.15fr]">
           <div>
@@ -315,6 +495,8 @@ export default function Home() {
           <p className="text-center text-champagne/90 mt-10">Final quote follows a short brief. <a href="/contact" className="text-gold underline underline-offset-4">Tell us what you are building.</a></p>
         </div>
       </section>
+
+      <QuotePathPicker />
 
       <section id="positioning" className="py-26 md:py-42 px-6 border-t border-gold/10">
         <motion.div
@@ -495,7 +677,9 @@ export default function Home() {
         </div>
       </section>
 
-      {/* The Studio — credibility strip */}
+      <JourneyLine />
+
+      {/* The Studio credibility strip */}
       <section id="studio" className="relative overflow-hidden py-26 md:py-42 px-6 border-t border-gold/10">
         <div className="relative max-w-6xl mx-auto">
           <GhostWord>STUDIO</GhostWord>
