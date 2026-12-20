@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { submitInquiry } from "@/lib/inquiries";
 import { useSettings } from "@/lib/settings-context";
 import { SiteNav } from "@/components/SiteNav";
@@ -26,6 +26,21 @@ export function ContactContent() {
     targetDate: "",
     budget: "",
   });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const service = params.get("service") || "";
+    const summary = params.get("summary") || "";
+    const targetDate = params.get("targetDate") || "";
+    if (service || summary || targetDate) {
+      setForm((current) => ({
+        ...current,
+        service: SERVICES.includes(service) ? service : current.service,
+        summary: summary || current.summary,
+        targetDate: targetDate || current.targetDate,
+      }));
+    }
+  }, []);
+
   const [submitting, setSubmitting] = useState(false);
   const [sent, setSent] = useState(false);
   const [error, setError] = useState("");

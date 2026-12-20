@@ -10,6 +10,7 @@ import { getPublishedPosts } from "@/lib/blog";
 import { useReveal } from "@/lib/motion";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ProjectMedia } from "@/components/ProjectMedia";
 import type { Service, Project, Testimonial, BlogPost } from "@/lib/types";
 
 function formatDate(ms?: number) {
@@ -175,11 +176,10 @@ export function ServiceContent({ slug }: { slug: string }) {
                 <div className="grid md:grid-cols-3 gap-6">
                   {projects.map((p, i) => {
                     const card = (
-                      <div className="aspect-[4/3] bg-graphite border border-accent/10 relative overflow-hidden hover:border-accent/40 transition-colors duration-[500ms] cursor-pointer group">
-                        {p.imageUrl && (
+                      <div className="santom-card aspect-[4/3] bg-graphite border border-accent/10 relative overflow-hidden hover:border-accent/60 transition-colors duration-[500ms] cursor-pointer group">
+                        {(p.videoUrl || p.imageUrl) && (
                           <motion.div {...reveal.imageSettle()} className="absolute inset-0">
-                            {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={p.imageUrl} alt={p.title} className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100" />
+                            <ProjectMedia project={p} className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100" />
                           </motion.div>
                         )}
                         <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/50 to-transparent" />
