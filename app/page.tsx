@@ -139,7 +139,7 @@ export default function Home() {
         <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-14 lg:grid-cols-[1.05fr_0.95fr]">
           <div>
             <motion.p {...reveal.onMount(0)} className="mb-7 text-xs tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Books, Brand, AI Media, Web and 3D</motion.p>
-            <h1 className="font-[family-name:var(--font-playfair)] text-[clamp(3.2rem,7vw,6.8rem)] leading-[1.02] font-normal tracking-tight">
+            <h1 className="font-[family-name:var(--font-playfair)] text-[clamp(3rem,6vw,5.6rem)] leading-[1.02] font-normal tracking-tight">
               One studio to{" "}
               <span className="relative block min-h-[2.1em] text-gold italic sm:min-h-[1.05em]">
                 <span className="sr-only">publish with confidence, launch products people remember, and build brands that sell.</span>
@@ -163,40 +163,47 @@ export default function Home() {
               ))}
             </ul>
           </div>
-          <motion.div {...reveal.onMount(2)} className="relative mx-auto w-full max-w-xl">
-            <div className="relative overflow-hidden rounded-t-[12rem] rounded-b-[2rem] border border-gold/30 shadow-2xl shadow-black/40">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/og-fallback.png" alt="Millennia Works studio artwork" className="aspect-[4/5] w-full object-cover" fetchPriority="high" />
-              <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-navy via-navy/25 to-transparent" />
-              <div className="absolute inset-x-0 bottom-0 p-7 sm:p-9">
-                <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Books · Brand · AI · Web · 3D</p>
-                <p className="mt-3 max-w-[16ch] font-[family-name:var(--font-playfair)] text-3xl leading-tight text-pearl sm:text-4xl">One studio, every discipline.</p>
+          <motion.div {...reveal.onMount(2)} className="w-full">
+            <div className="overflow-hidden rounded-[2rem] border border-gold/25 bg-[#111126] p-5 shadow-2xl shadow-black/40 sm:p-7">
+              <div className="flex items-center justify-between gap-4 border-b border-gold/15 pb-5">
+                <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Selected work</p>
+                <p className="text-[11px] tracking-[0.2em] uppercase text-champagne/70 font-[family-name:var(--font-montserrat)]">From Idea To Empire</p>
               </div>
-            </div>
-            <div aria-hidden="true" className="absolute -bottom-8 -left-4 flex w-44 items-end gap-2 rounded-3xl border border-gold/40 bg-navy/95 p-3 shadow-xl shadow-black/50 sm:-left-12 sm:w-56">
-              {[
-                { title: "UNSHAKABLE", tone: "bg-gold text-navy" },
-                { title: "Building From Scratch", tone: "bg-pearl text-navy" },
-                { title: "Gotcha Good", tone: "bg-graphite text-champagne" },
-              ].map((cover) => (
-                <div key={cover.title} className={`flex aspect-[3/4] flex-1 flex-col justify-between rounded-md border border-gold/30 p-2 ${cover.tone}`}>
-                  <span className="text-[8px] tracking-[0.2em] uppercase font-[family-name:var(--font-montserrat)]">Millennia</span>
-                  <span className="font-[family-name:var(--font-playfair)] text-[11px] leading-tight sm:text-xs">{cover.title}</span>
+              <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4" aria-label="Book cover design examples">
+                {[
+                  { title: "UNSHAKABLE", author: "Book cover and interior", tone: "bg-gradient-to-b from-[#e8c96a] to-[#b8912f] text-navy" },
+                  { title: "Building From Scratch", author: "Book and workbook", tone: "bg-gradient-to-b from-pearl to-champagne text-navy" },
+                  { title: "Gotcha Good", author: "Fiction cover and interior", tone: "bg-gradient-to-b from-[#34344d] to-[#17172b] text-champagne" },
+                ].map((cover) => (
+                  <div key={cover.title} className={`flex aspect-[3/4.4] min-w-0 flex-col justify-between rounded-lg border border-white/20 p-3 shadow-lg shadow-black/30 sm:p-4 ${cover.tone}`}>
+                    <span className="text-[8px] tracking-[0.22em] uppercase font-[family-name:var(--font-montserrat)]">Millennia Works</span>
+                    <span>
+                      <span className="block font-[family-name:var(--font-playfair)] text-base leading-[1.05] sm:text-2xl">{cover.title}</span>
+                      <span className="mt-2 block text-[9px] leading-snug opacity-75 sm:text-[11px]">{cover.author}</span>
+                    </span>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-4 grid gap-4 sm:grid-cols-[1.25fr_0.75fr]">
+                <div className="relative overflow-hidden rounded-2xl border border-gold/20 bg-gradient-to-br from-[#2a2a45] via-[#17172b] to-black p-5">
+                  <div aria-hidden="true" className="absolute right-5 top-5 h-20 w-20 rounded-full border border-gold/30" />
+                  <div aria-hidden="true" className="absolute right-10 top-10 h-10 w-10 rounded-full bg-gold/80 blur-[1px]" />
+                  <p className="relative text-[10px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">3D product animation</p>
+                  <p className="relative mt-8 max-w-[18ch] font-[family-name:var(--font-playfair)] text-2xl leading-tight text-pearl">Products, shown like heroes.</p>
+                  <p className="relative mt-3 text-sm text-champagne/80">Baisu · Elani · Yocan · Bestial Marmalade</p>
                 </div>
-              ))}
-            </div>
-            <div className="absolute -right-3 top-16 hidden w-36 rounded-3xl border border-gold/40 bg-pearl p-4 text-center shadow-xl shadow-black/50 sm:block">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src="/brand/logo-icon-gold.png" alt="Millennia Works logo" className="mx-auto h-16 w-16 object-contain" loading="lazy" />
-              <p className="mt-2 text-[10px] tracking-[0.2em] uppercase text-navy font-[family-name:var(--font-montserrat)]">3D · AI · Web</p>
-            </div>
-            <div className="absolute bottom-8 right-4 rounded-2xl bg-pearl px-5 py-4 text-navy shadow-xl">
-              <p className="font-[family-name:var(--font-playfair)] text-2xl leading-none">From Idea</p>
-              <p className="mt-1 text-xs tracking-[0.2em] uppercase">To Empire</p>
+                <div className="flex flex-col justify-between rounded-2xl bg-gold p-5 text-navy">
+                  <p className="text-[10px] tracking-[0.25em] uppercase font-[family-name:var(--font-montserrat)]">One studio</p>
+                  <div>
+                    <p className="font-[family-name:var(--font-playfair)] text-3xl leading-none">Books, brand, AI, web and 3D.</p>
+                    <a href="/work" className="mt-5 inline-block text-xs font-semibold tracking-[0.18em] uppercase underline underline-offset-4">View the work</a>
+                  </div>
+                </div>
+              </div>
             </div>
           </motion.div>
         </div>
-        <div className="relative z-10 mx-auto mt-24 grid max-w-7xl grid-cols-2 gap-6 border-y border-gold/20 py-7 text-center md:grid-cols-4">
+        <div className="relative z-10 mx-auto mt-16 grid max-w-7xl grid-cols-2 gap-6 border-y border-gold/20 py-7 text-center md:grid-cols-4">
           {STUDIO_STATS.map((stat) => (
             <div key={stat.label}><p className="font-[family-name:var(--font-playfair)] text-4xl text-gold">{stat.figure}</p><p className="mt-2 text-[11px] tracking-[0.2em] uppercase text-champagne/90 font-[family-name:var(--font-montserrat)]">{stat.label}</p></div>
           ))}
