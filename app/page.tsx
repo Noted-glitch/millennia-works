@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
-import { getFeaturedProjects } from "@/lib/portfolio";
+import { getAllProjects, getFeaturedProjects } from "@/lib/portfolio";
 import { getFeaturedTestimonials } from "@/lib/testimonials";
 import { getFeaturedServices } from "@/lib/services";
 import { submitInquiry } from "@/lib/inquiries";
@@ -36,7 +36,7 @@ const HERO_OUTCOMES = [
 const STUDIO_STATS = [
   { figure: "8", label: "Specialists" },
   { figure: "7", label: "Core services" },
-  { figure: "10", label: "Portfolio projects" },
+  { figure: "34", label: "Portfolio projects" },
   { figure: "1", label: "Point of contact" },
 ];
 
@@ -48,12 +48,20 @@ export default function Home() {
   const [testimonialsLoading, setTestimonialsLoading] = useState(true);
   const [services, setServices] = useState<Service[]>([]);
   const [servicesLoading, setServicesLoading] = useState(true);
+  const [allProjects, setAllProjects] = useState<Project[]>([]);
+  const [workExpanded, setWorkExpanded] = useState(false);
+  const [workFilter, setWorkFilter] = useState("All");
+  const [proofTab, setProofTab] = useState(0);
+  const [proofPaused, setProofPaused] = useState(false);
+  const [compare, setCompare] = useState(52);
+  const [activeService, setActiveService] = useState(0);
 
   useEffect(() => {
     async function loadFeatured() {
       try {
-        const projects = await getFeaturedProjects();
+        const [projects, everyProject] = await Promise.all([getFeaturedProjects(), getAllProjects().catch(() => [])]);
         setFeaturedProjects(projects);
+        setAllProjects(everyProject.length ? everyProject : projects);
       } catch (err) {
         console.error("Failed to load featured projects:", err);
       } finally {
@@ -127,6 +135,15 @@ export default function Home() {
     return () => window.clearInterval(timer);
   }, [reduceMotion]);
 
+  useEffect(() => {
+    if (reduceMotion || proofPaused) return;
+    const timer = window.setInterval(() => setProofTab((i) => (i + 1) % 3), 4200);
+    return () => window.clearInterval(timer);
+  }, [reduceMotion, proofPaused]);
+
+  const workCategories = ["All", ...Array.from(new Set(allProjects.map((project) => project.category).filter(Boolean)))];
+  const filteredProjects = workFilter === "All" ? allProjects : allProjects.filter((project) => project.category === workFilter);
+  const visibleProjects = workExpanded ? filteredProjects : featuredProjects.slice(0, 6);
   const visibleServices = services.filter((s) => settings.servicesEnabled[s.category] !== false);
   // The CTA tile spans whatever cells remain in the last row so the hairline grid always closes cleanly.
   const ctaTileSpan = `${visibleServices.length % 2 === 0 ? "md:col-span-2" : ""} ${["lg:col-span-3", "lg:col-span-2", ""][visibleServices.length % 3]}`;
@@ -170,6 +187,13 @@ export default function Home() {
                 <p className="text-[11px] tracking-[0.25em] uppercase text-gold font-[family-name:var(--font-montserrat)]">Selected work</p>
                 <p className="text-[11px] tracking-[0.2em] uppercase text-champagne/70 font-[family-name:var(--font-montserrat)]">From Idea To Empire</p>
               </div>
+              <div className="mt-5 flex flex-wrap gap-2" role="tablist" aria-label="Proof by discipline" onMouseEnter={() => setProofPaused(true)} onMouseLeave={() => setProofPaused(false)} onFocus={() => setProofPaused(true)} onBlur={() => setProofPaused(false)}>
+                {["Books", "3D Motion", "Brand and Web"].map((label, index) => (
+                  <button key={label} type="button" role="tab" aria-selected={proofTab === index} onClick={() => setProofTab(index)} className={`min-h-11 rounded-full border px-4 text-[11px] tracking-[0.16em] uppercase transition ${proofTab === index ? "border-gold bg-gold text-navy" : "border-gold/30 text-champagne hover:border-gold hover:text-gold"}`}>{label}</button>
+                ))}
+              </div>
+              <p aria-live="polite" className="mt-4 font-[family-name:var(--font-playfair)] text-xl text-pearl">{["Covers and interiors designed as one shelf ready set.", "Product films that turn features into hero moments.", "Identity and websites speaking one clear language."][proofTab]}</p>
+              <div aria-hidden="true" className="mt-3 h-px bg-gold/15"><div className="h-px bg-gold transition-all duration-700" style={{ width: `${((proofTab + 1) / 3) * 100}%` }} /></div>
               <div className="mt-6 grid grid-cols-3 gap-3 sm:gap-4" aria-label="Book cover design examples">
                 {[
                   {
@@ -250,6 +274,38 @@ export default function Home() {
           {STUDIO_STATS.map((stat) => (
             <div key={stat.label}><p className="font-[family-name:var(--font-playfair)] text-4xl text-gold">{stat.figure}</p><p className="mt-2 text-[11px] tracking-[0.2em] uppercase text-champagne/90 font-[family-name:var(--font-montserrat)]">{stat.label}</p></div>
           ))}
+        </div>
+      </section>
+
+      <section aria-label="Before and after proof" className="border-t border-gold/10 px-6 py-20 md:py-28">
+        <div className="mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+          <div>
+            <p className="mb-5 text-xs tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">See the difference</p>
+            <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">Draft in. <span className="text-gold italic">Shelf ready out.</span></h2>
+            <p className="mt-7 max-w-[58ch] text-[17px] leading-[1.7] text-champagne">Drag the handle. Editing, cover hierarchy, interior rhythm and launch files are handled as one connected job, not separate handoffs.</p>
+            <ul className="mt-8 space-y-3 text-sm text-champagne/90">
+              {["Hierarchy a reader feels at a glance", "Shelf contrast that earns the click", "Print and ebook files ready to launch"].map((item) => <li key={item} className="flex gap-3"><span aria-hidden="true" className="text-gold">◆</span>{item}</li>)}
+            </ul>
+          </div>
+          <div className="relative overflow-hidden rounded-[2rem] border border-gold/25 bg-[#111126] shadow-2xl shadow-black/40">
+            <div className="relative aspect-[4/3]">
+              <img src="https://cdn.millenniaworks.com/portfolio/1797775901913-slide-01.webp" alt="Finished UNSHAKABLE book cover design" className="absolute inset-0 h-full w-full object-cover" />
+              <div className="absolute inset-0 overflow-hidden" style={{ clipPath: `inset(0 ${100 - compare}% 0 0)` }}>
+                <div className="absolute inset-0 bg-[#e8e0d0] p-8 text-[#2c2c2c] sm:p-12">
+                  <p className="text-[11px] tracking-[0.25em] uppercase">Manuscript draft</p>
+                  <p className="mt-8 font-[family-name:var(--font-playfair)] text-4xl leading-tight">Chapter One</p>
+                  <div className="mt-8 space-y-3" aria-hidden="true">{[92,100,84,96,72,100,88,60].map((w,i)=><div key={i} className="h-2 rounded bg-[#2c2c2c]/25" style={{width:`${w}%`}} />)}</div>
+                  <p className="mt-8 max-w-sm text-sm leading-relaxed text-[#2c2c2c]/70">Good words, waiting for structure, contrast and a cover that can sell them.</p>
+                </div>
+              </div>
+              <div aria-hidden="true" className="absolute inset-y-0 w-px bg-gold shadow-[0_0_24px_rgba(212,175,55,0.8)]" style={{ left: `${compare}%` }}><span className="absolute top-1/2 flex h-12 w-12 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-gold font-bold text-navy">↔</span></div>
+              <span className="absolute left-5 top-5 rounded-full bg-navy/85 px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-pearl">Before</span>
+              <span className="absolute right-5 top-5 rounded-full bg-gold px-4 py-2 text-[10px] tracking-[0.2em] uppercase text-navy">After</span>
+            </div>
+            <label className="block border-t border-gold/15 p-5 text-xs tracking-[0.16em] uppercase text-champagne">Compare the transformation
+              <input aria-label="Compare manuscript draft with finished book cover" type="range" min="8" max="92" value={compare} onChange={(e)=>setCompare(Number(e.target.value))} className="compare-range mt-4 w-full" />
+            </label>
+          </div>
         </div>
       </section>
 
@@ -334,13 +390,18 @@ export default function Home() {
               ))}
             </div>
           ) : (
+            <>
+            <div aria-live="polite" className="mb-px flex flex-col justify-between gap-4 border border-gold/20 bg-graphite/40 p-6 sm:flex-row sm:items-center md:p-8">
+              <div><p className="text-[10px] tracking-[0.25em] uppercase text-gold">Now previewing</p><p className="mt-2 font-[family-name:var(--font-playfair)] text-3xl">{visibleServices[activeService]?.title || "Millennia Works"}</p></div>
+              <p className="max-w-xl text-sm leading-relaxed text-champagne/90">{visibleServices[activeService]?.shortDescription}</p>
+            </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-gold/10">
               {visibleServices.map((service, i) => (
                 <motion.a
                   key={service.id}
                   href={`/${service.slug}`}
                   {...reveal.props(i)}
-                  className="bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group cursor-pointer block"
+                  onMouseEnter={() => setActiveService(i)} onFocus={() => setActiveService(i)} className="santom-card bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group cursor-pointer block"
                 >
                   <p className="text-gold text-xs tracking-widest mb-6 font-[family-name:var(--font-montserrat)]">{service.tag}</p>
                   <h3 className="font-[family-name:var(--font-playfair)] text-2xl mb-4 group-hover:text-gold transition-colors">{service.title}</h3>
@@ -359,6 +420,7 @@ export default function Home() {
                 </span>
               </motion.a>
             </div>
+            </>
           )}
         </div>
       </section>
@@ -388,14 +450,14 @@ export default function Home() {
   </div>
 ) : (
   <div className="grid md:grid-cols-3 gap-6">
-    {featuredProjects.map((p, i) => {
+    {visibleProjects.map((p, i) => {
       return (
         <motion.a
           key={p.id}
           href={`/work/${p.slug || slugify(p.title)}`}
           {...reveal.props(i)}
           whileHover={reveal.cardHover()}
-          className="aspect-[4/3] bg-graphite border border-gold/10 relative overflow-hidden hover:border-gold/40 transition-colors duration-[500ms] cursor-pointer group block"
+          className="santom-card aspect-[4/3] bg-graphite border border-gold/10 relative overflow-hidden hover:border-gold/60 transition-colors duration-[500ms] cursor-pointer group block"
         >
           <motion.div {...reveal.imageSettle()} className="absolute inset-0">
             <ProjectMedia project={p} className="w-full h-full object-cover opacity-60 group-hover:opacity-80 group-hover:scale-[1.03] transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100" />
@@ -412,10 +474,18 @@ export default function Home() {
   </div>
 )}
           {!projectsLoading && featuredProjects.length > 0 && (
-            <div className="text-center mt-12">
-              <a href="/work" className="btn btn-secondary">
-                View all work →
-              </a>
+            <div className="mt-12 text-center">
+              {workExpanded && (
+                <div className="mb-8 flex flex-wrap justify-center gap-2" aria-label="Filter portfolio">
+                  {workCategories.map((category) => (
+                    <button key={category} type="button" aria-pressed={workFilter === category} onClick={() => setWorkFilter(category)} className={`min-h-11 rounded-full border px-4 text-[11px] tracking-[0.14em] uppercase transition ${workFilter === category ? "border-gold bg-gold text-navy" : "border-gold/30 text-champagne hover:border-gold hover:text-gold"}`}>{category}</button>
+                  ))}
+                </div>
+              )}
+              <p aria-live="polite" className="mb-5 text-sm text-champagne/80">{workExpanded ? `Showing ${filteredProjects.length} projects` : `Showing ${visibleProjects.length} featured projects from ${allProjects.length || featuredProjects.length}`}</p>
+              <button type="button" onClick={() => { setWorkExpanded((value) => !value); setWorkFilter("All"); }} className="btn btn-secondary" aria-expanded={workExpanded}>
+                {workExpanded ? "Show fewer" : "View all work"} →
+              </button>
             </div>
           )}
         </div>
