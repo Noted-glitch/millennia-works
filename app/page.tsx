@@ -36,7 +36,7 @@ const HERO_OUTCOMES = [
 const STUDIO_STATS = [
   { figure: "8", label: "Specialists" },
   { figure: "7", label: "Core services" },
-  { figure: "34", label: "Portfolio projects" },
+  { figure: "36", label: "Portfolio projects" },
   { figure: "1", label: "Point of contact" },
 ];
 
@@ -82,7 +82,7 @@ const QUOTE_PATHS = [
 ] as const;
 
 const QUOTE_TIMELINES = ["As soon as possible", "Within one month", "One to three months", "Still planning"];
-const PROOF_TICKER = ["Book cover design", "Interior formatting", "Editing and proofreading", "3D product animation", "Brand identity", "Websites", "AI media", "34 portfolio projects", "One point of contact", "From Idea To Empire"];
+const PROOF_TICKER = ["Book cover design", "Interior formatting", "Editing and proofreading", "3D product animation", "Brand identity", "Websites", "AI media", "36 portfolio projects", "One point of contact", "From Idea To Empire"];
 const JOURNEY = [
   { title: "Brief", body: "You share the goal, the audience and the deadline in plain words." },
   { title: "Design", body: "You review clear directions early, before detail locks in." },
