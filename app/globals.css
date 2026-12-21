@@ -270,3 +270,16 @@ body {
   .proof-ticker-row{flex-wrap:wrap;row-gap:.75rem}
   .proof-ticker-row[aria-hidden="true"]{display:none}
 }
+
+/* Testimonial shelf */
+.testimonial-shelf {
+  padding-inline: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem));
+  scroll-padding-inline: max(1.5rem, calc((100vw - 80rem) / 2 + 1.5rem));
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+}
+.testimonial-shelf::-webkit-scrollbar { display: none; }
+.testimonial-shelf:focus-visible { outline: 2px solid var(--color-gold); outline-offset: -2px; }
+@media (prefers-reduced-motion: reduce) {
+  .testimonial-shelf { scroll-behavior: auto; }
+}

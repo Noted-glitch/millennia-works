@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion, useScroll, useSpring } from "framer-motion";
 import { getAllProjects, getFeaturedProjects } from "@/lib/portfolio";
-import { getFeaturedTestimonials } from "@/lib/testimonials";
+import { getAllTestimonials } from "@/lib/testimonials";
 import { getFeaturedServices } from "@/lib/services";
 import { submitInquiry } from "@/lib/inquiries";
 import { useSettings } from "@/lib/settings-context";
@@ -232,6 +232,107 @@ function JourneyLine() {
 }
 
 
+
+function TestimonialShelf({ testimonials, loading }: { testimonials: Testimonial[]; loading: boolean }) {
+  const trackRef = useRef<HTMLDivElement>(null);
+  const reduceMotion = useReducedMotion();
+  const [atStart, setAtStart] = useState(true);
+  const [atEnd, setAtEnd] = useState(false);
+
+  function updateEdges() {
+    const track = trackRef.current;
+    if (!track) return;
+    setAtStart(track.scrollLeft <= 4);
+    setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 4);
+  }
+
+  useEffect(() => {
+    updateEdges();
+    window.addEventListener("resize", updateEdges);
+    return () => window.removeEventListener("resize", updateEdges);
+  }, [testimonials.length, loading]);
+
+  function scrollShelf(direction: 1 | -1) {
+    const track = trackRef.current;
+    if (!track) return;
+    track.scrollBy({ left: direction * Math.min(track.clientWidth * 0.85, 460), behavior: reduceMotion ? "auto" : "smooth" });
+  }
+
+  const buttonClass = "flex h-12 w-12 items-center justify-center rounded-full border border-gold/40 text-gold transition hover:border-gold hover:bg-gold hover:text-navy disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent disabled:hover:text-gold";
+
+  return (
+    <section aria-label="Client testimonials" className="border-t border-gold/10 bg-graphite/30 py-24 md:py-36">
+      <div className="mx-auto max-w-7xl px-6">
+        <div className="mb-12 flex flex-wrap items-end justify-between gap-8">
+          <div className="max-w-2xl">
+            <p className="mb-5 text-xs tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">In their words</p>
+            <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">Kind words, <span className="text-gold italic">kept on the shelf.</span></h2>
+            <p className="mt-6 max-w-[58ch] text-[17px] leading-[1.7] text-champagne">Real notes from clients across books, brand, web, AI media and 3D. Move through the shelf at your own pace.</p>
+          </div>
+          <div className="flex items-center gap-4">
+            {!loading && testimonials.length > 0 && (
+              <p className="text-xs tracking-[0.18em] uppercase text-champagne/80 font-[family-name:var(--font-montserrat)]">{testimonials.length} client {testimonials.length === 1 ? "voice" : "voices"}</p>
+            )}
+            <div className="flex gap-3">
+              <button type="button" aria-label="Previous testimonials" disabled={loading || atStart} onClick={() => scrollShelf(-1)} className={buttonClass}><span aria-hidden="true">←</span></button>
+              <button type="button" aria-label="Next testimonials" disabled={loading || atEnd} onClick={() => scrollShelf(1)} className={buttonClass}><span aria-hidden="true">→</span></button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {loading ? (
+        <div className="mx-auto grid max-w-7xl gap-6 px-6 md:grid-cols-3" aria-hidden="true">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="space-y-4 border border-gold/10 bg-navy/60 p-8">
+              <div className="skeleton h-8 w-8 rounded" />
+              <div className="skeleton h-4 w-full rounded" />
+              <div className="skeleton h-4 w-full rounded" />
+              <div className="skeleton h-4 w-3/4 rounded" />
+              <div className="skeleton h-3 w-32 rounded" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <div
+          ref={trackRef}
+          onScroll={updateEdges}
+          tabIndex={0}
+          aria-label="Scrollable shelf of client testimonials"
+          className="testimonial-shelf flex snap-x snap-mandatory gap-6 overflow-x-auto pb-4 pt-2"
+        >
+          {testimonials.map((t) => (
+            <figure
+              key={t.id || `${t.clientName}-${t.order}`}
+              className="relative flex w-[min(86vw,26rem)] shrink-0 snap-start flex-col overflow-hidden border border-gold/20 bg-navy/70 p-8 shadow-xl shadow-black/20 transition duration-300 hover:-translate-y-1 hover:border-gold/50 motion-reduce:transition-none motion-reduce:hover:translate-y-0 md:p-10"
+            >
+              <span aria-hidden="true" className="pointer-events-none absolute right-6 top-3 select-none font-[family-name:var(--font-playfair)] text-[7rem] leading-none text-gold/10">&ldquo;</span>
+              <div className="relative flex flex-1 flex-col">
+                {t.category && <p className="mb-7 text-[11px] tracking-[0.2em] uppercase text-gold font-[family-name:var(--font-montserrat)]">{t.category}</p>}
+                <blockquote className="flex-1 font-[family-name:var(--font-playfair)] text-lg italic leading-relaxed text-champagne md:text-xl">{t.quote}</blockquote>
+                <figcaption className="mt-9 flex items-center gap-4 border-t border-gold/20 pt-6">
+                  {t.photoUrl && (
+                    <span className="block h-12 w-12 shrink-0 overflow-hidden rounded-full bg-graphite">
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src={t.photoUrl} alt="" className="h-full w-full object-cover" />
+                    </span>
+                  )}
+                  <span className="min-w-0">
+                    <span className="block break-words text-sm font-medium text-pearl">{t.clientName}</span>
+                    {(t.role || t.company) && (
+                      <span className="mt-1 block break-words text-[11px] leading-relaxed tracking-[0.14em] uppercase text-taupe font-[family-name:var(--font-montserrat)]">{t.role}{t.role && t.company && " · "}{t.company}</span>
+                    )}
+                  </span>
+                </figcaption>
+              </div>
+            </figure>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function Home() {
   const { settings } = useSettings();
   const [featuredProjects, setFeaturedProjects] = useState<Project[]>([]);
@@ -269,10 +370,10 @@ export default function Home() {
   useEffect(() => {
     async function loadTestimonials() {
       try {
-        const testimonials = await getFeaturedTestimonials();
+        const testimonials = await getAllTestimonials();
         setFeaturedTestimonials(testimonials);
       } catch (err) {
-        console.error("Failed to load featured testimonials:", err);
+        console.error("Failed to load testimonials:", err);
       } finally {
         setTestimonialsLoading(false);
       }
@@ -711,61 +812,7 @@ export default function Home() {
       </section>
 
       {(testimonialsLoading || featuredTestimonials.length > 0) && (
-      <section className="py-26 md:py-42 px-6 border-t border-gold/10 bg-graphite/30">
-        <div className="max-w-5xl mx-auto">
-          <motion.div
-            {...reveal.props()}
-            className="text-center mb-16"
-          >
-            <p className="text-xs tracking-[0.2em] uppercase text-gold mb-6 font-[family-name:var(--font-montserrat)]">In their words</p>
-            <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal">What clients say.</h2>
-          </motion.div>
-
-          {testimonialsLoading ? (
-            <div className="grid md:grid-cols-2 gap-10">
-              {Array.from({ length: 2 }).map((_, i) => (
-                <div key={i} className="border border-gold/10 p-8 md:p-10 space-y-4">
-                  <div className="skeleton h-8 w-8 rounded" />
-                  <div className="space-y-2">
-                    <div className="skeleton h-4 w-full rounded" />
-                    <div className="skeleton h-4 w-full rounded" />
-                    <div className="skeleton h-4 w-3/4 rounded" />
-                  </div>
-                  <div className="space-y-1 pt-2">
-                    <div className="skeleton h-3 w-32 rounded" />
-                    <div className="skeleton h-3 w-24 rounded" />
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="grid md:grid-cols-2 gap-10">
-              {featuredTestimonials.map((t, i) => (
-                <motion.div
-                  key={t.id}
-                  {...reveal.props(i)}
-                  className="relative bg-graphite/20 border border-gold/20 p-8 md:p-10 overflow-hidden"
-                >
-                  <span className="absolute top-4 right-6 text-gold/10 font-[family-name:var(--font-playfair)] leading-none select-none pointer-events-none" style={{ fontSize: "8rem" }}>&ldquo;</span>
-                  <div className="relative">
-                    {t.photoUrl && (
-                      <div className="w-12 h-12 rounded-full overflow-hidden bg-graphite mb-6 flex-shrink-0">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={t.photoUrl} alt={t.clientName} className="w-full h-full object-cover" />
-                      </div>
-                    )}
-                    <p className="text-champagne text-base md:text-lg leading-relaxed italic font-[family-name:var(--font-playfair)] mb-8">{t.quote}</p>
-                    <div className="border-t border-gold/20 pt-5">
-                      <p className="text-pearl text-sm font-medium">{t.clientName}</p>
-                      <p className="text-taupe text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] mt-1">{t.role}{t.role && t.company && " · "}{t.company}</p>
-                    </div>
-                  </div>
-                </motion.div>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
+        <TestimonialShelf testimonials={featuredTestimonials} loading={testimonialsLoading} />
       )}
 
       <section id="contact" className="py-26 md:py-42 px-6 border-t border-gold/10">
