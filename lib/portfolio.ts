@@ -14,16 +14,19 @@ import {
 import { db } from "@/lib/firebase";
 import { slugify } from "@/lib/slug";
 import type { Project } from "@/lib/types";
+import { CONCEPT_PROJECTS } from "@/lib/concept-projects";
 
 const COLLECTION = "projects";
 
 export async function getAllProjects(): Promise<Project[]> {
   const q = query(collection(db, COLLECTION), orderBy("order", "asc"));
   const snapshot = await getDocs(q);
-  return snapshot.docs.map((doc) => ({
+  const projects = snapshot.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
   })) as Project[];
+  const conceptSlugs = new Set(CONCEPT_PROJECTS.map((project) => project.slug));
+  return [...CONCEPT_PROJECTS, ...projects.filter((project) => !conceptSlugs.has(project.slug))];
 }
 
 export async function getFeaturedProjects(): Promise<Project[]> {
@@ -59,6 +62,8 @@ export async function deleteProject(id: string): Promise<void> {
  * slugify(title) for projects created before the slug field existed.
  */
 export async function getProjectBySlug(slug: string): Promise<Project | null> {
+  const concept = CONCEPT_PROJECTS.find((project) => project.slug === slug);
+  if (concept) return concept;
   // 1. Try stored slug field (O(1) indexed query).
   const q = query(collection(db, COLLECTION), where("slug", "==", slug), limit(1));
   const snap = await getDocs(q);
