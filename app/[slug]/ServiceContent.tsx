@@ -61,7 +61,7 @@ export function ServiceContent({ slug }: { slug: string }) {
 
   return (
     <main className="min-h-screen bg-navy text-pearl">
-      <SiteNav activeLink="services" />
+      <SiteNav activeLink={slug === "publishing-books" ? "publishing" : "services"} />
 
       {loading ? (
         <div className="pt-44 md:pt-64 pb-26 md:pb-42 px-6">
