@@ -16,7 +16,7 @@ const LINKS: { key: Exclude<SiteNavActiveLink, null>; label: string; href: strin
   { key: "contact", label: "Contact", href: "/contact" },
 ];
 
-export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink } = {}) {
+export function SiteNav({ activeLink = null, quoteHref = "/contact" }: { activeLink?: SiteNavActiveLink; quoteHref?: string } = {}) {
   const { settings } = useSettings();
   const bar = settings.announcementBar;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -83,7 +83,7 @@ export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink 
 
           {/* Right side: CTA (desktop) + hamburger (mobile) */}
           <div className="flex items-center gap-4">
-            <a href="/contact" className="hidden md:inline-flex items-center text-[13px] tracking-[0.15em] uppercase font-[family-name:var(--font-montserrat)] bg-gold text-navy px-6 py-2.5 rounded-[3px] hover:bg-gold/90 transition-colors duration-[400ms]">
+            <a href={quoteHref} className="hidden md:inline-flex items-center text-[13px] tracking-[0.15em] uppercase font-[family-name:var(--font-montserrat)] bg-gold text-navy px-6 py-2.5 rounded-[3px] hover:bg-gold/90 transition-colors duration-[400ms]">
               Request a quote
             </a>
 
@@ -139,7 +139,7 @@ export function SiteNav({ activeLink = null }: { activeLink?: SiteNavActiveLink 
               className="mt-10 space-y-3"
             >
               <a
-                href="/contact"
+                href={quoteHref}
                 onClick={() => setMobileOpen(false)}
                 className="block text-center bg-gold text-navy text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] px-6 py-4 rounded hover:bg-pearl transition-colors"
               >
