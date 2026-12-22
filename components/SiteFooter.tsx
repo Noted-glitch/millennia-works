@@ -14,7 +14,7 @@ const SOCIALS = [
   { label: "TikTok", url: "https://www.tiktok.com/@millenniaworks_" },
 ];
 
-export function SiteFooter() {
+export function SiteFooter({ quoteHref = "/contact", compactCta = false }: { quoteHref?: string; compactCta?: boolean } = {}) {
   const { settings } = useSettings();
   const socials = SOCIALS.map((s) => settings.socialLinks.find((x) => x.label.toLowerCase() === s.label.toLowerCase()) || s);
   const reveal = useReveal();
@@ -23,19 +23,19 @@ export function SiteFooter() {
   return (
     <footer className="border-t border-gold/10">
       {/* CTA strip */}
-      <motion.div {...reveal.props()} className="py-26 md:py-42 px-6 text-center border-b border-gold/10">
+      <motion.div {...reveal.props()} className={`${compactCta ? "py-16 md:py-24" : "py-26 md:py-42"} px-6 text-center border-b border-gold/10`}>
         <p className="text-xs tracking-[0.2em] uppercase text-gold mb-6 font-[family-name:var(--font-montserrat)]">Ready to begin?</p>
         <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal mb-10">
           Let&apos;s build something<br />
           <span className="text-gold italic">worth remembering.</span>
         </h2>
-        <a href="/contact" className="btn btn-primary">
+        <a href={quoteHref} className="btn btn-primary">
           Request a quote
         </a>
       </motion.div>
 
       {/* Sign-off — the closing moment (§7.4) */}
-      <motion.div {...reveal.props()} className="py-24 md:py-36 px-6 text-center">
+      <motion.div {...reveal.props()} className={`${compactCta ? "py-14 md:py-20" : "py-24 md:py-36"} px-6 text-center`}>
         <div className="w-12 h-px bg-gold/60 mx-auto mb-10" />
         <p className="font-[family-name:var(--font-playfair)] text-4xl md:text-6xl lg:text-7xl font-normal leading-[1.05]">
           From Idea to <span className="text-gold italic">Empire.</span>
