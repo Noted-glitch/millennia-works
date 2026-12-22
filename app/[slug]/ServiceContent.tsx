@@ -20,7 +20,17 @@ function formatDate(ms?: number) {
 }
 
 
-const PUBLISHING_QUOTE_HREF = "/contact?service=Publishing%20and%20Books";
+// Quote routes preselect the discipline in the contact form, following
+// the Publishing pattern. Values must match the contact form options.
+const QUOTE_SERVICE_BY_SLUG: Record<string, string> = {
+  "publishing-books": "Publishing and Books",
+  "brand-creative": "Brand and Creative",
+  "web-app-development": "Web and Apps",
+  "ai-content-media": "AI Media",
+  "digital-marketing": "Digital Marketing",
+  "apps-games": "Apps and Games",
+  "3d-motion": "3D and Motion",
+};
 
 // Display copy on this page follows David writing rule. CMS titles and
 // descriptions sometimes carry dashes, so clean them at render time while
@@ -113,7 +123,8 @@ export function ServiceContent({ slug }: { slug: string }) {
   }, [slug]);
 
   const isPublishing = slug === "publishing-books";
-  const quoteHref = isPublishing ? PUBLISHING_QUOTE_HREF : "/contact";
+  const quoteService = QUOTE_SERVICE_BY_SLUG[slug];
+  const quoteHref = quoteService ? `/contact?service=${encodeURIComponent(quoteService)}` : "/contact";
   const heroCovers = projects.filter((project) => !isConceptProject(project) && project.imageUrl).slice(0, 3);
 
   return (
@@ -433,7 +444,7 @@ export function ServiceContent({ slug }: { slug: string }) {
             >
               <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">Let&apos;s build</p>
               <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal mb-10">
-                Ready for <span className="text-accent italic">{service.title.toLowerCase()}?</span>
+                Ready for <span className="text-accent italic">{cleanCopy(service.title).replace(/\s*&\s*/g, " and ").toLowerCase()}?</span>
               </h2>
               <a href={quoteHref} className="btn btn-primary">Request a quote</a>
             </motion.div>
