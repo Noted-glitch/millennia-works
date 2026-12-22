@@ -11,16 +11,21 @@ import {
 } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 import type { Testimonial } from "@/lib/types";
+import { honestTestimonialLabel } from "@/lib/testimonial-labels";
 
 const COLLECTION = "testimonials";
 
 export async function getAllTestimonials(): Promise<Testimonial[]> {
   const q = query(collection(db, COLLECTION), orderBy("order", "asc"));
   const snapshot = await getDocs(q);
-  return snapshot.docs.map((doc) => ({
+  const testimonials = snapshot.docs.map((doc) => ({
     id: doc.id,
     ...doc.data(),
   })) as Testimonial[];
+  return testimonials.map((testimonial) => ({
+    ...testimonial,
+    category: honestTestimonialLabel(testimonial),
+  }));
 }
 
 export async function getFeaturedTestimonials(): Promise<Testimonial[]> {
