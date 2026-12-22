@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { useSettings } from "@/lib/settings-context";
 import { useReveal } from "@/lib/motion";
@@ -58,13 +59,15 @@ export function SiteFooter({ quoteHref = "/contact", compactCta = false }: { quo
             <p className="text-champagne/90 text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)]">{settings.tagline}</p>
             <p className="text-champagne/80 text-xs">Based in Lagos. Working with clients in the United States, the United Kingdom, Canada and Australia.</p>
             <nav aria-label="Services" className="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-xs text-champagne/90">
-              <a href="/publishing-books" className="hover:text-gold">Publishing and Books</a>
-              <a href="/brand-creative" className="hover:text-gold">Brand and Creative</a>
-              <a href="/web-app-development" className="hover:text-gold">Web and Apps</a>
-              <a href="/ai-content-media" className="hover:text-gold">AI Media</a>
-              <a href="/3d-motion" className="hover:text-gold">3D and Motion</a>
-              <a href="/work" className="hover:text-gold">Work</a>
-              <a href="/contact" className="hover:text-gold">Contact</a>
+              <Link href="/publishing-books" className="hover:text-gold">Publishing and Books</Link>
+              <Link href="/brand-creative" className="hover:text-gold">Brand and Creative</Link>
+              <Link href="/web-app-development" className="hover:text-gold">Web and App Development</Link>
+              <Link href="/ai-content-media" className="hover:text-gold">AI Content and Media</Link>
+              <Link href="/digital-marketing" className="hover:text-gold">Digital Marketing</Link>
+              <Link href="/apps-games" className="hover:text-gold">Apps and Games</Link>
+              <Link href="/3d-motion" className="hover:text-gold">3D and Motion</Link>
+              <Link href="/work" className="hover:text-gold">Work</Link>
+              <Link href="/contact" className="hover:text-gold">Contact</Link>
             </nav>
           </div>
 

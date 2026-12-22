@@ -13,6 +13,7 @@ const SERVICES = [
   "AI Media",
   "3D and Motion",
   "Digital Marketing",
+  "Apps and Games",
   "Something else",
 ];
 

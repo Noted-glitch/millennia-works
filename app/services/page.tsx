@@ -2,19 +2,19 @@ import type { Metadata } from "next";
 import ServicesIndex from "./ServicesIndex";
 
 export const metadata: Metadata = {
-  title: "Book, Brand, Web, AI Media and 3D Services | Millennia Works",
-  description: "Brand, AI media, publishing, web, marketing, apps, and 3D — every discipline under one studio.",
+  title: "Publishing, Brand, Web, AI, Marketing, Apps, Games and 3D Services | Millennia Works",
+  description: "Publishing, brand, web, AI media, marketing, apps, games and 3D. Every discipline under one studio, with one point of contact.",
   openGraph: {
-    title: "Book, Brand, Web, AI Media and 3D Services | Millennia Works",
-    description: "Brand, AI media, publishing, web, marketing, apps, and 3D — every discipline under one studio.",
+    title: "Publishing, Brand, Web, AI, Marketing, Apps, Games and 3D Services | Millennia Works",
+    description: "Publishing, brand, web, AI media, marketing, apps, games and 3D. Every discipline under one studio, with one point of contact.",
     type: "website",
     url: "https://millenniaworks.com/services",
     siteName: "Millennia Works",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Book, Brand, Web, AI Media and 3D Services | Millennia Works",
-    description: "Brand, AI media, publishing, web, marketing, apps, and 3D — every discipline under one studio.",
+    title: "Publishing, Brand, Web, AI, Marketing, Apps, Games and 3D Services | Millennia Works",
+    description: "Publishing, brand, web, AI media, marketing, apps, games and 3D. Every discipline under one studio, with one point of contact.",
   },
 };
 

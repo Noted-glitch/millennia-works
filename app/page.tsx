@@ -16,6 +16,7 @@ import { GhostWord } from "@/components/GhostWord";
 import { SiteNav } from "@/components/SiteNav";
 import { SiteFooter } from "@/components/SiteFooter";
 import { ProjectMedia } from "@/components/ProjectMedia";
+import { ServiceCard } from "@/components/ServiceCard";
 
 const servicePlaceholders = [
   { tag: "01", title: "Brand & Creative", shortDescription: "Identity, design, and the visual language that makes a brand recognizable." },
@@ -41,18 +42,6 @@ const STUDIO_STATS = [
 ];
 
 
-function ServiceIcon({ title }: { title: string }) {
-  const t = title.toLowerCase();
-  const path = t.includes("book") || t.includes("publish") ? "M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13zM4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"
-    : t.includes("3d") || t.includes("motion") ? "M12 2l9 5v10l-9 5-9-5V7l9-5zM12 12l9-5M12 12v10M12 12L3 7"
-    : t.includes("brand") ? "M12 3l2.5 5.5L20 9l-4 4 1 6-5-3-5 3 1-6-4-4 5.5-.5L12 3z"
-    : t.includes("web") ? "M3 5h18v14H3zM3 9h18M7 7h.01M10 7h.01"
-    : t.includes("ai") || t.includes("media") || t.includes("content") ? "M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z"
-    : t.includes("app") || t.includes("game") ? "M7 2h10v20H7zM11 18h2"
-    : t.includes("market") ? "M3 11l14-6v14L3 13v-2zM7 13v6a2 2 0 0 0 4 0v-4"
-    : "M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7l8-4z";
-  return (<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="mb-6 h-10 w-10 text-gold transition-transform duration-300 group-hover:-translate-y-1.5 group-hover:rotate-[-4deg] group-focus-visible:-translate-y-1.5"><path d={path} /></svg>);
-}
 
 const QUOTE_PATHS = [
   {
@@ -646,16 +635,7 @@ export default function Home() {
             <>
 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-gold/10">
               {servicePlaceholders.map((service, i) => (
-                <motion.div
-                  key={service.tag}
-                  {...reveal.props(i)}
-                  onMouseEnter={() => setActiveService(i)} onFocus={() => setActiveService(i)} tabIndex={0}
-                  className={`santom-card bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group ${activeService === i ? "outline outline-1 outline-gold/70" : ""}`}
-                >
-                  <ServiceIcon title={service.title} /><p className="text-gold text-xs tracking-widest mb-6 font-[family-name:var(--font-montserrat)]">{service.tag}</p>
-                  <h3 className="font-[family-name:var(--font-playfair)] text-2xl mb-4 group-hover:text-gold transition-colors">{service.title}</h3>
-                  <p className="text-champagne/80 text-sm leading-relaxed">{service.shortDescription}</p>
-                </motion.div>
+                  <ServiceCard key={service.tag} service={service} index={i} active={activeService === i} onActivate={() => setActiveService(i)} />
               ))}
             </div>
             </>
@@ -663,17 +643,7 @@ export default function Home() {
             <>
 <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-px bg-gold/10">
               {visibleServices.map((service, i) => (
-                <motion.a
-                  key={service.id}
-                  href={`/${service.slug}`}
-                  {...reveal.props(i)}
-                  onMouseEnter={() => setActiveService(i)} onFocus={() => setActiveService(i)} className={`santom-card bg-navy p-8 md:p-10 hover:bg-graphite transition-colors group cursor-pointer block ${activeService === i ? "outline outline-1 outline-gold/70" : ""}`}
-                >
-                  <ServiceIcon title={service.title} /><p className="text-gold text-xs tracking-widest mb-6 font-[family-name:var(--font-montserrat)]">{service.tag}</p>
-                  <h3 className="font-[family-name:var(--font-playfair)] text-2xl mb-4 group-hover:text-gold transition-colors">{service.title}</h3>
-                  <p className="text-champagne/80 text-sm leading-relaxed mb-4">{service.shortDescription}</p>
-                  <p className="text-gold text-[10px] tracking-widest uppercase font-[family-name:var(--font-montserrat)] opacity-0 group-hover:opacity-100 transition-opacity">Explore →</p>
-                </motion.a>
+                  <ServiceCard key={service.id} service={service} index={i} active={activeService === i} onActivate={() => setActiveService(i)} />
               ))}
               <motion.a
                 href="/services"
