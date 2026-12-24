@@ -10,6 +10,20 @@ import { SiteFooter } from "@/components/SiteFooter";
 import { ProjectMedia } from "@/components/ProjectMedia";
 import type { Project } from "@/lib/types";
 
+function cleanCopy(value?: string) {
+  if (!value) return "";
+  return value
+    .replace(/\s*[\u2014\u2013]\s*/g, ", ")
+    .replace(/\s+-\s+/g, ", ")
+    .replace(/,\s*,/g, ",")
+    .trim();
+}
+
+function isConcept(project: Project) {
+  const text = `${project.id || ""} ${project.slug || ""} ${project.title} ${project.client || ""}`.toLowerCase();
+  return text.includes("concept");
+}
+
 export function WorkContent({ slug }: { slug: string }) {
   const [project, setProject]   = useState<Project | null>(null);
   const [related, setRelated]   = useState<Project[]>([]);
@@ -24,7 +38,7 @@ export function WorkContent({ slug }: { slug: string }) {
         const [match, all] = await Promise.all([getProjectBySlug(slug), getAllProjects()]);
         if (!match) { setNotFound(true); return; }
         setProject(match);
-        setRelated(all.filter((p) => p.id !== match.id && (p.videoUrl || p.imageUrl)).slice(0, 3));
+        setRelated(all.filter((p) => p.id !== match.id && (p.videoUrl || p.imageUrl)).sort((a, b) => Number(isConcept(a)) - Number(isConcept(b))).slice(0, 3));
       } catch (err) {
         console.error("Failed to load project:", err);
         setNotFound(true);
@@ -89,9 +103,9 @@ export function WorkContent({ slug }: { slug: string }) {
                 {...reveal.onMount()}
                 className="mb-10"
               >
-                <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">{project.category}</p>
+                <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">{cleanCopy(project.category)}{isConcept(project) ? " · Concept sample" : ""}</p>
                 <h1 className="font-[family-name:var(--font-playfair)] text-display font-normal mb-6">
-                  {project.title}
+                  {cleanCopy(project.title)}
                 </h1>
                 <div className="flex items-center gap-3 text-taupe text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] flex-wrap">
                   {project.client && <span>{project.client}</span>}
@@ -105,7 +119,7 @@ export function WorkContent({ slug }: { slug: string }) {
                   {...reveal.mountImage()}
                   className="aspect-[16/9] bg-graphite overflow-hidden border border-accent/10"
                 >
-                  <ProjectMedia project={project} eager className="h-full w-full object-cover" />
+                  <ProjectMedia project={project} eager className={project.category === "Publishing & Books" ? "h-full w-full object-contain p-8" : "h-full w-full object-cover"} />
                 </motion.div>
               )}
             </div>
@@ -121,7 +135,22 @@ export function WorkContent({ slug }: { slug: string }) {
                 className="md:col-span-2"
               >
                 <p className="text-xs tracking-[0.2em] uppercase text-accent mb-6 font-[family-name:var(--font-montserrat)]">About the project</p>
-                <p className="text-champagne text-[17px] md:text-[19px] leading-[1.7] max-w-[65ch]">{project.description}</p>
+                <p className="text-champagne text-[17px] md:text-[19px] leading-[1.7] max-w-[65ch]">{cleanCopy(project.description)}</p>
+                <div className="mt-12 grid gap-5 sm:grid-cols-3">
+                  <div className="border border-accent/15 bg-graphite/30 p-6">
+                    <p className="text-xs tracking-[0.2em] uppercase text-accent mb-3 font-[family-name:var(--font-montserrat)]">The need</p>
+                    <p className="text-champagne/90 leading-relaxed">{isConcept(project) ? "A clear sample of range, created by Millennia Works. Concept work, not client work." : project.category === "Publishing & Books" ? "A book that looks credible to readers and ready for shelves and online stores." : project.category === "3D & Motion" ? "A product story that reads clearly on a product page, launch post or feed." : "Creative work that helps the right buyer understand the offer fast."}</p>
+                  </div>
+                  <div className="border border-accent/15 bg-graphite/30 p-6">
+                    <p className="text-xs tracking-[0.2em] uppercase text-accent mb-3 font-[family-name:var(--font-montserrat)]">What we made</p>
+                    <p className="text-champagne/90 leading-relaxed">{cleanCopy(project.description) || cleanCopy(project.title)}</p>
+                  </div>
+                  <div className="border border-accent/15 bg-graphite/30 p-6">
+                    <p className="text-xs tracking-[0.2em] uppercase text-accent mb-3 font-[family-name:var(--font-montserrat)]">Next step</p>
+                    <p className="text-champagne/90 leading-relaxed">Share a short brief and receive a clear scope, a plain price and the next step.</p>
+                    <a href="/contact" className="mt-4 inline-block text-accent text-xs tracking-widest uppercase underline underline-offset-4 font-[family-name:var(--font-montserrat)] hover:text-pearl">Request a quote</a>
+                  </div>
+                </div>
 
                 {(project.projectUrl || project.youtubeUrl) && (
                   <div className="mt-10 flex flex-wrap gap-4">
@@ -158,7 +187,7 @@ export function WorkContent({ slug }: { slug: string }) {
                 )}
                 <div>
                   <p className="text-[10px] tracking-widest uppercase text-taupe mb-2 font-[family-name:var(--font-montserrat)]">Discipline</p>
-                  <p className="text-pearl text-sm">{project.category}</p>
+                  <p className="text-pearl text-sm">{cleanCopy(project.category)}{isConcept(project) ? " · Concept sample" : ""}</p>
                 </div>
               </motion.aside>
             </div>
@@ -191,7 +220,7 @@ export function WorkContent({ slug }: { slug: string }) {
                           src={url}
                           alt={`${project.title} — image ${i + 1}`}
                           loading="lazy"
-                          className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100"
+                          className={project.category === "Publishing & Books" ? "w-full h-full object-contain p-4 group-hover:scale-[1.02] transition-transform duration-[500ms] motion-reduce:group-hover:scale-100" : "w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:group-hover:scale-100"}
                         />
                       </motion.div>
                     </motion.button>
@@ -223,7 +252,7 @@ export function WorkContent({ slug }: { slug: string }) {
                       className="group aspect-[4/3] bg-graphite border border-accent/10 relative overflow-hidden hover:border-accent/40 transition-colors duration-[500ms]"
                     >
                       <motion.div {...reveal.imageSettle()} className="absolute inset-0">
-                        <ProjectMedia project={p} className="h-full w-full object-cover opacity-60 transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:opacity-80 motion-reduce:group-hover:scale-100" />
+                        <ProjectMedia project={p} className={p.category === "Publishing & Books" ? "h-full w-full object-contain p-6 opacity-80 transition-transform duration-[500ms] group-hover:scale-[1.02] motion-reduce:group-hover:scale-100" : "h-full w-full object-cover opacity-60 transition-[transform,opacity] duration-[500ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.03] group-hover:opacity-80 motion-reduce:group-hover:scale-100"} />
                       </motion.div>
                       <div className="absolute inset-0 bg-gradient-to-t from-navy via-navy/40 to-transparent" />
                       <div className="absolute bottom-0 left-0 right-0 p-6">
