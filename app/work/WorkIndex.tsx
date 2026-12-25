@@ -32,6 +32,17 @@ function isYocan(project: Project) {
   return project.title.toLowerCase().includes("yocan");
 }
 
+// Some stored 3D descriptions follow one template. Present the same
+// supported facts in plainer words at render time, records untouched.
+function displayDescription(project: Project) {
+  const text = cleanCopy(project.description);
+  if (/created by Millennia Works with a looping portfolio cut/i.test(text)) {
+    const subject = cleanCopy(project.title).replace(/\s*3D.*$/i, "").trim();
+    return `${subject} shown in a short looping 3D film, built so the product reads clearly at a glance.`;
+  }
+  return text;
+}
+
 const CLIENT_PRIORITY = [
   "unshakable",
   "building from scratch",
@@ -105,6 +116,42 @@ function CardMedia({ project, eager = false }: { project: Project; eager?: boole
         </span>
       )}
     </div>
+  );
+}
+
+
+function YocanRangeCard({ projects, lead }: { projects: Project[]; lead: Project }) {
+  return (
+    <article className="group border border-gold/10 bg-graphite/40 transition-colors duration-[500ms] hover:border-gold/40">
+      <a href={projectHref(lead)} className="block">
+        <CardMedia project={lead} />
+      </a>
+      <div className="p-6 md:p-7">
+        <p className="mb-2 text-xs uppercase tracking-[0.2em] text-gold font-[family-name:var(--font-montserrat)]">
+          3D and Motion · Product range
+        </p>
+        <h3 className="mb-2 font-[family-name:var(--font-playfair)] text-2xl leading-tight text-pearl">
+          Yocan product film range
+        </h3>
+        <p className="text-sm leading-relaxed text-taupe">
+          {projects.length} individual product films gathered in one place, so
+          the range reads as one body of work. Each film keeps its own project
+          page below.
+        </p>
+        <ul className="mt-5 space-y-2">
+          {projects.map((project) => (
+            <li key={project.id || project.slug}>
+              <a
+                href={projectHref(project)}
+                className="text-sm text-champagne underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold"
+              >
+                {cleanCopy(project.title)}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </article>
   );
 }
 
@@ -216,7 +263,7 @@ export default function WorkIndex() {
             United Kingdom, Canada and Australia.
           </p>
           {!loading && projects.length > 0 && (
-            <div className="mx-auto mt-12 grid max-w-3xl grid-cols-3 divide-x divide-gold/15 border-y border-gold/15 py-6">
+            <div className="mx-auto mt-12 grid max-w-4xl grid-cols-2 sm:grid-cols-4 divide-x divide-gold/15 border-y border-gold/15 py-6">
               <div className="px-3">
                 <p className="font-[family-name:var(--font-playfair)] text-3xl text-pearl md:text-4xl">
                   {projects.length}
@@ -239,6 +286,14 @@ export default function WorkIndex() {
                 </p>
                 <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-taupe font-[family-name:var(--font-montserrat)]">
                   3D and motion
+                </p>
+              </div>
+              <div className="px-3">
+                <p className="font-[family-name:var(--font-playfair)] text-3xl text-pearl md:text-4xl">
+                  {counts.get("AI Content & Media") || 0}
+                </p>
+                <p className="mt-1 text-[11px] uppercase tracking-[0.18em] text-taupe font-[family-name:var(--font-montserrat)]">
+                  AI content
                 </p>
               </div>
             </div>
@@ -276,7 +331,7 @@ export default function WorkIndex() {
               </h2>
               {featured.description && (
                 <p className="max-w-[60ch] text-[17px] leading-[1.7] text-champagne/90">
-                  {cleanCopy(featured.description)}
+                  {displayDescription(featured)}
                 </p>
               )}
               <p className="mt-5 text-sm text-taupe">{useLine(featured)}</p>
@@ -356,8 +411,12 @@ export default function WorkIndex() {
             </div>
           ) : (
             <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {gridProjects.map((project, index) => (
+              {[...gridProjects.filter((project) => !isConcept(project)), ...gridProjects.filter((project) => isConcept(project))].map((project, index) => (
                 <Fragment key={project.id || project.slug}>
+                  {showYocanRange && yocanLead && isConcept(project) &&
+                    index === gridProjects.filter((item) => !isConcept(item)).length && (
+                      <YocanRangeCard projects={yocanProjects} lead={yocanLead} />
+                    )}
                   <motion.a
                     href={projectHref(project)}
                     {...reveal.props(index % 6)}
@@ -380,7 +439,7 @@ export default function WorkIndex() {
                       )}
                       {project.description && (
                         <p className="line-clamp-2 text-sm leading-relaxed text-taupe">
-                          {cleanCopy(project.description)}
+                          {displayDescription(project)}
                         </p>
                       )}
                       <p className="mt-4 text-sm text-champagne/90">{useLine(project)}</p>
@@ -413,38 +472,10 @@ export default function WorkIndex() {
                 </Fragment>
               ))}
 
-              {showYocanRange && yocanLead && (
-                <article className="group border border-gold/10 bg-graphite/40 transition-colors duration-[500ms] hover:border-gold/40">
-                  <a href={projectHref(yocanLead)} className="block">
-                    <CardMedia project={yocanLead} />
-                  </a>
-                  <div className="p-6 md:p-7">
-                    <p className="mb-2 text-xs uppercase tracking-[0.2em] text-gold font-[family-name:var(--font-montserrat)]">
-                      3D and Motion · Product range
-                    </p>
-                    <h3 className="mb-2 font-[family-name:var(--font-playfair)] text-2xl leading-tight text-pearl">
-                      Yocan product film range
-                    </h3>
-                    <p className="text-sm leading-relaxed text-taupe">
-                      {yocanProjects.length} individual product films gathered in
-                      one place, so the range reads as one body of work. Each film
-                      keeps its own project page below.
-                    </p>
-                    <ul className="mt-5 space-y-2">
-                      {yocanProjects.map((project) => (
-                        <li key={project.id || project.slug}>
-                          <a
-                            href={projectHref(project)}
-                            className="text-sm text-champagne underline decoration-gold/40 underline-offset-4 transition-colors hover:text-gold"
-                          >
-                            {cleanCopy(project.title)}
-                          </a>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </article>
-              )}
+              {showYocanRange && yocanLead &&
+                !gridProjects.some((project) => isConcept(project)) && (
+                  <YocanRangeCard projects={yocanProjects} lead={yocanLead} />
+                )}
             </div>
           )}
 
