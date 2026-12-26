@@ -15,7 +15,7 @@ const SOCIALS = [
   { label: "TikTok", url: "https://www.tiktok.com/@millenniaworks_" },
 ];
 
-export function SiteFooter({ quoteHref = "/contact", compactCta = false }: { quoteHref?: string; compactCta?: boolean } = {}) {
+export function SiteFooter({ quoteHref = "/contact", compactCta = false, hideCta = false }: { quoteHref?: string; compactCta?: boolean; hideCta?: boolean } = {}) {
   const { settings } = useSettings();
   const socials = SOCIALS.map((s) => settings.socialLinks.find((x) => x.label.toLowerCase() === s.label.toLowerCase()) || s);
   const reveal = useReveal();
@@ -23,7 +23,8 @@ export function SiteFooter({ quoteHref = "/contact", compactCta = false }: { quo
 
   return (
     <footer className="border-t border-gold/10">
-      {/* CTA strip */}
+      {/* CTA strip. Hidden on the contact page, where it would link back to itself. */}
+      {!hideCta && (
       <motion.div {...reveal.props()} className={`${compactCta ? "py-16 md:py-24" : "py-26 md:py-42"} px-6 text-center border-b border-gold/10`}>
         <p className="text-xs tracking-[0.2em] uppercase text-gold mb-6 font-[family-name:var(--font-montserrat)]">Ready to begin?</p>
         <h2 className="font-[family-name:var(--font-playfair)] text-display font-normal mb-10">
@@ -34,6 +35,7 @@ export function SiteFooter({ quoteHref = "/contact", compactCta = false }: { quo
           Request a quote
         </a>
       </motion.div>
+      )}
 
       {/* Sign-off — the closing moment (§7.4) */}
       <motion.div {...reveal.props()} className={`${compactCta ? "py-14 md:py-20" : "py-24 md:py-36"} px-6 text-center`}>
@@ -57,8 +59,8 @@ export function SiteFooter({ quoteHref = "/contact", compactCta = false }: { quo
               />
             </a>
             <p className="text-champagne/90 text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)]">{settings.tagline}</p>
-            <p className="text-champagne/80 text-xs">Based in Lagos. Working with clients in the United States, the United Kingdom, Canada and Australia.</p>
-            <nav aria-label="Services" className="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-xs text-champagne/90">
+            <p className="text-champagne text-[13px]">Based in Lagos. Working with clients in the United States, the United Kingdom, Canada and Australia.</p>
+            <nav aria-label="Services" className="flex flex-wrap justify-center md:justify-start gap-x-4 gap-y-2 text-[13px] text-champagne">
               <Link href="/publishing-books" className="hover:text-gold">Publishing and Books</Link>
               <Link href="/brand-creative" className="hover:text-gold">Brand and Creative</Link>
               <Link href="/web-app-development" className="hover:text-gold">Web and App Development</Link>
@@ -72,7 +74,7 @@ export function SiteFooter({ quoteHref = "/contact", compactCta = false }: { quo
           </div>
 
           {socials.length > 0 && (
-            <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-3 text-xs tracking-widest uppercase font-[family-name:var(--font-montserrat)] text-champagne/90">
+            <div className="flex flex-wrap justify-center items-center gap-x-5 gap-y-3 text-[13px] tracking-widest uppercase font-[family-name:var(--font-montserrat)] text-champagne/90">
               {socials.map((s) => (
                 <a key={s.url} href={s.url} target="_blank" rel="noopener noreferrer" className="link-underline hover:text-gold transition-colors">{s.label}</a>
               ))}

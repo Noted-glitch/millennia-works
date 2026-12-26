@@ -25,8 +25,8 @@ function formatDate(ms?: number) {
 const QUOTE_SERVICE_BY_SLUG: Record<string, string> = {
   "publishing-books": "Publishing and Books",
   "brand-creative": "Brand and Creative",
-  "web-app-development": "Web and Apps",
-  "ai-content-media": "AI Media",
+  "web-app-development": "Web and App Development",
+  "ai-content-media": "AI Content and Media",
   "digital-marketing": "Digital Marketing",
   "apps-games": "Apps and Games",
   "3d-motion": "3D and Motion",
